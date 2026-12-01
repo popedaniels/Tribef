@@ -58,7 +58,7 @@
       background: rgba(23, 28, 53, 0.85);
       backdrop-filter: blur(8px);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -67,14 +67,19 @@
     }
 
     .escrowBadge {
-      background: rgba(16, 185, 129, 0.92);
+      background: rgba(4, 120, 87, 0.94);
       backdrop-filter: blur(8px);
       color: #ffffff;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 4px;
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 2px 8px rgba(4, 120, 87, 0.3);
+
+      &.pausedBadge {
+        background: rgba(138, 75, 0, 0.95);
+        box-shadow: none;
+      }
     }
   }
 }
@@ -131,6 +136,10 @@
   padding-top: 14px;
   border-top: 1px solid #f1f5f9;
 
+  :global(.ft-progress) {
+    margin-bottom: 8px;
+  }
+
   .progressHeader {
     display: flex;
     justify-content: space-between;
@@ -177,12 +186,33 @@
     }
 
     .escrowTag {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
-      color: #059669;
+      color: #047857;
       background: #ecfdf5;
       padding: 2px 8px;
       border-radius: 4px;
     }
   }
+}
+// Shown when a campaign has no photo (or it fails to load).
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eef0fd 0%, #dfe3fb 100%);
+
+  span {
+    font-family: var(--font-heading, inherit);
+    font-size: 64px;
+    font-weight: 800;
+    color: rgba(79, 91, 213, 0.35);
+    line-height: 1;
+  }
+
+  &[data-category="medical"] { background: linear-gradient(135deg, #e8f6f1 0%, #cdeee2 100%); span { color: rgba(4, 120, 87, 0.35); } }
+  &[data-category="education"] { background: linear-gradient(135deg, #fff6e5 0%, #fde7bd 100%); span { color: rgba(180, 83, 9, 0.35); } }
+  &[data-category="emergency"] { background: linear-gradient(135deg, #fdeceb 0%, #f9d3cf 100%); span { color: rgba(185, 28, 28, 0.3); } }
 }

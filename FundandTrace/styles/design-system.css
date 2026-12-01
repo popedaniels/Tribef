@@ -1,0 +1,433 @@
+/*
+ * Fund&Trace design system — shared primitives.
+ *
+ * Use these instead of one-off inline styles. Hierarchy rule: a screen has
+ * ONE primary action (.ft-btn--primary). Everything else is secondary,
+ * ghost or a link. Buttons with an `ft-btn` class are exempt from the legacy
+ * "every <button> is solid blue" rule in index.css.
+ */
+
+/* ---------- Metric-matched font fallbacks (no layout shift on font load) ----------
+   While the web fonts download, text uses the phone's own font resized and
+   re-spaced to match them, so nothing moves when they arrive (the hero's
+   big numbers jumped: CLS 0.22). Values computed from the font files
+   (scripts in docs/PERFORMANCE.md). Arial (and the metric-identical
+   Liberation Sans on Linux) covers desktop and iOS; Roboto covers Android. */
+@font-face {
+  font-family: "Poppins Fallback A";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 800 900;
+  size-adjust: 107.73%; ascent-override: 97.47%; descent-override: 32.49%; line-gap-override: 9.28%;
+}
+@font-face {
+  font-family: "Poppins Fallback A";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 500 799;
+  size-adjust: 107.05%; ascent-override: 98.09%; descent-override: 32.70%; line-gap-override: 9.34%;
+}
+@font-face {
+  font-family: "Poppins Fallback R";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 800 900;
+  size-adjust: 113.07%; ascent-override: 92.86%; descent-override: 30.95%; line-gap-override: 8.84%;
+}
+@font-face {
+  font-family: "Poppins Fallback R";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 500 799;
+  size-adjust: 112.36%; ascent-override: 93.45%; descent-override: 31.15%; line-gap-override: 8.90%;
+}
+@font-face {
+  font-family: "Jakarta Fallback A";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans-Regular");
+  size-adjust: 105.49%; ascent-override: 98.40%; descent-override: 21.04%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Jakarta Fallback R";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 105.90%; ascent-override: 98.02%; descent-override: 20.96%; line-gap-override: 0%;
+}
+
+/* ---------- Unstyled button (link-like, icon, tab) ----------
+   Zero specificity so any component class can style on top of it. */
+:where(button.ft-plain) {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Buttons ---------- */
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.ft-btn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.ft-btn[disabled],
+.ft-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.ft-btn--block { width: 100%; }
+.ft-btn--lg { min-height: 52px; font-size: 16px; padding: 0 24px; }
+.ft-btn--sm { min-height: 36px; font-size: 14px; padding: 0 14px; }
+
+.ft-btn--primary {
+  background: var(--color-primary);
+  color: #fff !important;
+  box-shadow: 0 6px 16px -6px rgba(79, 91, 213, 0.55);
+}
+.ft-btn--primary:hover:not([disabled]) {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px rgba(79, 91, 213, 0.6);
+}
+
+.ft-btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-text-heading) !important;
+  border-color: var(--color-border);
+}
+.ft-btn--secondary:hover:not([disabled]) {
+  border-color: var(--color-primary);
+  color: var(--color-primary) !important;
+}
+
+.ft-btn--ghost {
+  background: var(--color-primary-light);
+  color: var(--color-primary) !important;
+}
+.ft-btn--ghost:hover:not([disabled]) { background: #e3e8ff; }
+
+.ft-btn--link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-primary) !important;
+  font-weight: 600;
+}
+.ft-btn--link:hover { text-decoration: underline !important; }
+
+.ft-btn--quiet {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted) !important;
+  font-weight: 500;
+  font-size: 14px;
+}
+.ft-btn--quiet:hover { color: var(--color-text-heading) !important; text-decoration: underline !important; }
+
+/* ---------- Filter pills ---------- */
+.ft-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ft-pill:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.ft-pill[aria-pressed="true"] {
+  background: var(--color-text-heading);
+  border-color: var(--color-text-heading);
+  color: #fff;
+}
+
+/* ---------- Surfaces & type ---------- */
+.ft-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.ft-eyebrow {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+.ft-muted { color: var(--color-text-muted); }
+
+.ft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--color-primary-light);
+  color: #3a45b5;
+}
+.ft-chip--ok { background: #e7f6ee; color: #146c43; }
+.ft-chip--warn { background: #fff4e0; color: #8a4b00; }
+.ft-chip--bad { background: #fdecec; color: #b42318; }
+.ft-chip--neutral { background: #f1f3f8; color: #3f4657; }
+
+/* Funding progress */
+.ft-progress {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: #e8ebf6;
+  overflow: hidden;
+}
+.ft-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-primary), #6979f8);
+  transition: width 0.6s ease;
+}
+
+/* Loading skeletons */
+.ft-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef0f6 25%, #f6f7fb 37%, #eef0f6 63%);
+  background-size: 400% 100%;
+  animation: ft-shimmer 1.4s ease infinite;
+}
+@keyframes ft-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .ft-skeleton { animation: none; }
+  .ft-btn, .ft-progress > span { transition: none; }
+}
+
+/* Empty states */
+.ft-empty {
+  text-align: center;
+  padding: 40px 24px;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  background: var(--color-canvas);
+}
+.ft-empty h3 { font-size: 18px; margin-bottom: 6px; color: var(--color-text-heading); }
+.ft-empty p { margin: 0 auto 16px; max-width: 420px; color: var(--color-text-muted); }
+
+/* Dark theme */
+[data-theme="dark"] .ft-btn--secondary,
+.dark-theme .ft-btn--secondary { background: var(--color-surface); border-color: #334155; }
+[data-theme="dark"] .ft-pill,
+.dark-theme .ft-pill { background: #111827; border-color: #334155; color: #cbd5e1; }
+[data-theme="dark"] .ft-pill[aria-pressed="true"],
+.dark-theme .ft-pill[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: #0b0f19; }
+[data-theme="dark"] .ft-progress,
+.dark-theme .ft-progress { background: #1f2937; }
+[data-theme="dark"] .ft-skeleton,
+.dark-theme .ft-skeleton { background: linear-gradient(90deg, #1f2937 25%, #273244 37%, #1f2937 63%); background-size: 400% 100%; }
+[data-theme="dark"] .ft-chip--neutral,
+.dark-theme .ft-chip--neutral { background: #1f2937; color: #cbd5e1; }
+
+/* On touch screens a link-style button still gets a finger-sized target.
+   Kept last so it wins over the base button sizes above. */
+@media (pointer: coarse), (max-width: 768px) {
+  .ft-btn--link,
+  .ft-btn--quiet { min-height: 44px; }
+}
+
+/* Entrance fade-up (replaces framer-motion on the home page). Content is
+   visible without JavaScript; motion is skipped for reduced-motion users. */
+@keyframes ft-reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+.ft-reveal { animation: ft-reveal 0.5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .ft-reveal { animation: none; }
+}
+
+/* Data saver: no motion, no decorative backgrounds. */
+html.ft-lowdata *,
+html.ft-lowdata *::before,
+html.ft-lowdata *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Never let the page scroll sideways on phones. `clip` (unlike `hidden`)
+   creates no scroll container, so position: sticky keeps working. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ── Dashboard sidebar (DashboardLayout, CampaignDashboardLayout) ─────────
+   Light, brand-coloured sidebar matching the public site. The layouts'
+   styled-components still carry the old black theme; these rules win on
+   specificity (body + element + class). Icon colours come from currentColor:
+   CSS `fill` overrides the SVGs' fill="white"/"gray" attributes. */
+body aside.ft-dash-aside {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  justify-content: flex-start;
+  padding: 20px 0 24px;
+  overflow-y: auto;
+}
+body aside.ft-dash-aside .ft-dash-logo { display: inline-block; padding: 0 24px 16px; }
+body aside.ft-dash-aside .ft-dash-back {
+  display: block;
+  padding: 0 24px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+body aside.ft-dash-aside .ft-dash-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+}
+body aside.ft-dash-aside .ft-dash-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+body aside.ft-dash-aside p { opacity: 1; color: var(--color-text-heading); margin: 0; }
+body aside.ft-dash-aside .ft-dash-name { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+body aside.ft-dash-aside .ft-dash-sub { font-size: 12.5px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+body aside.ft-dash-aside .navlink {
+  background: transparent;
+  height: 48px;
+  margin: 2px 12px;
+  width: auto;
+  padding-left: 14px !important;
+  border-radius: 8px;
+  border-right: 0;
+  color: var(--color-text-body);
+}
+body aside.ft-dash-aside .navlink svg { width: 20px; height: 20px; flex: none; }
+body aside.ft-dash-aside .navlink svg path[fill] { fill: currentColor; }
+body aside.ft-dash-aside .navlink h3 {
+  opacity: 1;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  margin-left: 14px !important;
+}
+body aside.ft-dash-aside .navlink:hover { background: var(--color-border-subtle); color: var(--color-text-heading); }
+body aside.ft-dash-aside .navlink.active {
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary);
+  border-right: 0;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+body aside.ft-dash-aside .navlink.active h3 { color: var(--color-primary); font-weight: 700; opacity: 1; }
+body aside.ft-dash-aside .ft-dash-foot {
+  margin-top: auto;
+  padding: 16px 16px 0;
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+body aside.ft-dash-aside .ft-dash-help { font-size: 14px; color: var(--color-text-muted); text-align: center; }
+
+/* ── Auth forms (sign in, sign up, password) ─────────────────────────────── */
+.ft-auth h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 0 0 6px;
+  color: var(--color-text-heading);
+}
+.ft-auth .ft-auth-lead { margin: 0 0 24px; color: var(--color-text-body); font-size: 15px; }
+.ft-auth .ft-field { margin-bottom: 18px; width: 100%; }
+.ft-auth .ft-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .ft-auth .ft-field-row { grid-template-columns: 1fr; gap: 0; } }
+.ft-auth .ft-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-heading);
+  margin: 0 0 6px;
+}
+.ft-auth .ft-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ft-auth .ft-label-row a { font-size: 14px; font-weight: 600; }
+.ft-auth .ft-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  color: var(--color-text-heading);
+  background: var(--color-surface);
+  border: 1px solid #cbd2e1;
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ft-auth .ft-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+.ft-auth .ft-input[aria-invalid="true"], .ft-auth .ft-input.error { border-color: #b42318; }
+.ft-auth .ft-input-wrap { position: relative; }
+.ft-auth .ft-input-wrap .ft-input { padding-right: 52px; }
+.ft-auth .ft-reveal {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  border-radius: 8px;
+}
+.ft-auth .ft-hint { font-size: 13px; color: var(--color-text-muted); margin: 6px 0 0; }
+.ft-auth .ft-error { font-size: 13.5px; color: #b42318; margin: 6px 0 0; }
+.ft-auth .ft-alert {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #912018;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.ft-auth .ft-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--color-text-body); margin: 0 0 14px; cursor: pointer; }
+.ft-auth .ft-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--color-primary); }
+.ft-auth .ft-auth-foot { text-align: center; margin: 20px 0 0; font-size: 15px; color: var(--color-text-body); }
+.ft-auth .ft-auth-foot a { font-weight: 600; }

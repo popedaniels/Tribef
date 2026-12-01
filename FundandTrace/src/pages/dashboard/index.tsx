@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import DashboardLayout from "./DashboardLayout";
+import DashboardLayout from "../../layouts/DashboardLayout";
 import styled from "styled-components";
 import Link from "next/link";
+import OrganiserTodos from "../../components/dashboard/OrganiserTodos";
 import { useSelector } from "react-redux";
 import { logout, selectAuthStateState } from "../../../store/slices/authSlice";
 import ActiveCampaignCard from "../../components/ActiveCampaignCard/ActiveCampaignCard";
@@ -15,6 +16,7 @@ import {
 import { toast } from "../../../store/slices/ToastSlice";
 import router from "next/router";
 import { useAppDispatch } from "./../../../store/hooks";
+import { getApiBaseUrl } from "../../utils/api";
 
 export default function Dashboard() {
   const [view, setView] = useState("activeCampaign");
@@ -31,7 +33,7 @@ export default function Dashboard() {
       setLoading(true);
       if (!profileId) return;
       const campaigns = await axios.get(
-        process.env.NEXT_PUBLIC_API_URL + "/api/campaigns/" + profileId,
+        getApiBaseUrl() + "/api/campaigns/" + profileId,
         { withCredentials: true }
       );
       campaigns && setCampaigns(campaigns?.data?.data?.active);
@@ -53,52 +55,43 @@ export default function Dashboard() {
   return (
     <DashboardLayout active={1} page="Home">
       <Wrapper className="d-flex flex-column align-items-center justify-content-center mx-auto">
-        <div className="d-flex flex-md-row flex-column align-items-center justify-content-between w-100 mb-4">
+        <div className="d-flex flex-md-row flex-column align-items-start align-items-md-center justify-content-between w-100 mb-4">
           <div>
-            <h2 className="mb-1 text-heading">Campaigns & Escrow Overview</h2>
-            <p className="text-muted mb-0" style={{ fontSize: 14 }}>Manage your active milestone fundraisers and review real-time audit requests.</p>
+            <h2 className="mb-1 text-heading">Your campaigns</h2>
+            <p className="text-muted mb-0" style={{ fontSize: 14 }}>Track what you&apos;ve raised, request payouts and keep donors up to date.</p>
           </div>
           <Link
             href={authenticated ? `/StartACampaign` : `/SignUp/SignIn`}
             passHref
           >
-            <a>
-              <button
-                className={[
-                  "d-flex align-items-center justify-content-center px-4 py-3 text-white btn rounded mt-3 mt-md-0",
-                ].join(" ")}
-              >
-                <p className="mb-0">Create a campaign</p>
-              </button>
-            </a>
+
+            <button
+              className={[
+                "d-flex align-items-center justify-content-center px-4 py-3 text-white btn rounded mt-3 mt-md-0",
+              ].join(" ")}
+            >
+              <p className="mb-0">Create a campaign</p>
+            </button>
+
           </Link>
         </div>
+        <OrganiserTodos />
 
-        {/* Bento Overview Stats */}
-        <div className="w-100 mb-4" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px" }}>
+        {/* Overview */}
+        <div className="w-100 mb-4 dash-stats">
           <div className="bento-elevation-card p-3">
-            <span className="badge-live-status mb-2">
-              <span className="live-pulse-dot"></span>
-              Live Pipeline
-            </span>
-            <p className="text-muted mb-1" style={{ fontSize: 12, fontWeight: 600 }}>ACTIVE CAMPAIGNS</p>
-            <h4 className="mb-0" style={{ fontSize: 22, fontWeight: 800, color: "var(--color-primary)" }}>
-              {campaigns?.length || 0}
-            </h4>
+            <p className="dash-stat-label">Live campaigns</p>
+            <p className="dash-stat-value" style={{ color: "var(--color-primary)" }}>{campaigns?.length || 0}</p>
           </div>
           <div className="bento-elevation-card p-3">
-            <span className="badge-escrow-verified mb-2">Draft Mode</span>
-            <p className="text-muted mb-1" style={{ fontSize: 12, fontWeight: 600 }}>DRAFTS & PRE-LAUNCH</p>
-            <h4 className="mb-0" style={{ fontSize: 22, fontWeight: 800, color: "var(--color-text-heading)" }}>
-              {drafts?.length || 0}
-            </h4>
+            <p className="dash-stat-label">Drafts</p>
+            <p className="dash-stat-value">{drafts?.length || 0}</p>
           </div>
           <div className="bento-elevation-card p-3">
-            <span className="badge-escrow-verified mb-2">Platform Standard</span>
-            <p className="text-muted mb-1" style={{ fontSize: 12, fontWeight: 600 }}>ESCROW PROTECTION</p>
-            <h4 className="mb-0" style={{ fontSize: 22, fontWeight: 800, color: "#10B981" }}>
-              100% Audited
-            </h4>
+            <p className="dash-stat-label">How you get paid</p>
+            <p className="dash-stat-text">
+              In reviewed stages, often straight to your supplier. <Link href="/help/fundraisers">How payouts work</Link>
+            </p>
           </div>
         </div>
 
@@ -124,9 +117,10 @@ export default function Dashboard() {
               <Spinner type="Oval" width={50} height={50} color={" var(--color-primary)"} />
             ) : !campaigns.length ? (
               <div className="d-flex flex-column align-items-center justify-content-center">
-                <h2 className="text-heading text-center">
-                  You do not have an Active Campaign Yet!
+                <h2 className="text-heading text-center" style={{ fontSize: 22 }}>
+                  No live campaigns yet
                 </h2>
+                <p className="text-center ft-muted">Launch a campaign and it will appear here with its money tracker and payout requests.</p>
 
                 <img
                   src="/images/noCampaign.svg"
@@ -176,13 +170,26 @@ const Wrapper = styled.div`
   width: 100%;
   max-width: 923px;
   @media screen and (max-width: 767px) {
-    padding: 50px 15px;
-    max-width: 450px;
+    padding: 16px 16px 96px;
+    max-width: 520px;
   }
   margin-top: 40px;
   @media screen and (max-width: 767px) {
-    margin-top: 40px;
+    margin-top: 8px;
   }
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    @media screen and (max-width: 575px) {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      > :last-child { grid-column: 1 / -1; }
+    }
+  }
+  .dash-stat-label { font-size: 13px; font-weight: 600; color: var(--color-text-muted); margin: 0 0 4px; }
+  .dash-stat-value { font-size: 26px; font-weight: 800; color: var(--color-text-heading); margin: 0; line-height: 1.1; }
+  .dash-stat-text { font-size: 14px; color: var(--color-text-body); margin: 0; a { font-weight: 600; } }
   padding: 15px;
   @media screen and (min-width: 768px) and (max-width: 1023px) {
     padding: 50px;
@@ -224,14 +231,15 @@ const Wrapper = styled.div`
       .inactive {
         background: white;
         padding: 15px 25px;
-        color: #b3b3b3;
+        color: #5f6672;
         border-radius: 4px;
         cursor: pointer;
       }
     }
     @media screen and (max-width: 767px) {
-      padding: 50px 15px;
-      max-width: 450px;
+      padding: 24px 16px;
+      max-width: 520px;
+      .nav { margin-bottom: 24px; }
     }
     .active-card-container {
       display: grid;

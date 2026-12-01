@@ -287,3 +287,147 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* ── Dashboard sidebar (DashboardLayout, CampaignDashboardLayout) ─────────
+   Light, brand-coloured sidebar matching the public site. The layouts'
+   styled-components still carry the old black theme; these rules win on
+   specificity (body + element + class). Icon colours come from currentColor:
+   CSS `fill` overrides the SVGs' fill="white"/"gray" attributes. */
+body aside.ft-dash-aside {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  justify-content: flex-start;
+  padding: 20px 0 24px;
+  overflow-y: auto;
+}
+body aside.ft-dash-aside .ft-dash-logo { display: inline-block; padding: 0 24px 16px; }
+body aside.ft-dash-aside .ft-dash-back {
+  display: block;
+  padding: 0 24px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+body aside.ft-dash-aside .ft-dash-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 16px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-primary-light);
+}
+body aside.ft-dash-aside .ft-dash-avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+body aside.ft-dash-aside p { opacity: 1; color: var(--color-text-heading); margin: 0; }
+body aside.ft-dash-aside .ft-dash-name { font-weight: 600; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+body aside.ft-dash-aside .ft-dash-sub { font-size: 12.5px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+body aside.ft-dash-aside .navlink {
+  background: transparent;
+  height: 48px;
+  margin: 2px 12px;
+  width: auto;
+  padding-left: 14px !important;
+  border-radius: 8px;
+  border-right: 0;
+  color: var(--color-text-body);
+}
+body aside.ft-dash-aside .navlink svg { width: 20px; height: 20px; flex: none; }
+body aside.ft-dash-aside .navlink svg path[fill] { fill: currentColor; }
+body aside.ft-dash-aside .navlink h3 {
+  opacity: 1;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  margin-left: 14px !important;
+}
+body aside.ft-dash-aside .navlink:hover { background: var(--color-border-subtle); color: var(--color-text-heading); }
+body aside.ft-dash-aside .navlink.active {
+  background: var(--color-primary-light) !important;
+  color: var(--color-primary);
+  border-right: 0;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+body aside.ft-dash-aside .navlink.active h3 { color: var(--color-primary); font-weight: 700; opacity: 1; }
+body aside.ft-dash-aside .ft-dash-foot {
+  margin-top: auto;
+  padding: 16px 16px 0;
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+body aside.ft-dash-aside .ft-dash-help { font-size: 14px; color: var(--color-text-muted); text-align: center; }
+
+/* ── Auth forms (sign in, sign up, password) ─────────────────────────────── */
+.ft-auth h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 0 0 6px;
+  color: var(--color-text-heading);
+}
+.ft-auth .ft-auth-lead { margin: 0 0 24px; color: var(--color-text-body); font-size: 15px; }
+.ft-auth .ft-field { margin-bottom: 18px; width: 100%; }
+.ft-auth .ft-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .ft-auth .ft-field-row { grid-template-columns: 1fr; gap: 0; } }
+.ft-auth .ft-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-heading);
+  margin: 0 0 6px;
+}
+.ft-auth .ft-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ft-auth .ft-label-row a { font-size: 14px; font-weight: 600; }
+.ft-auth .ft-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+  color: var(--color-text-heading);
+  background: var(--color-surface);
+  border: 1px solid #cbd2e1;
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ft-auth .ft-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+.ft-auth .ft-input[aria-invalid="true"], .ft-auth .ft-input.error { border-color: #b42318; }
+.ft-auth .ft-input-wrap { position: relative; }
+.ft-auth .ft-input-wrap .ft-input { padding-right: 52px; }
+.ft-auth .ft-reveal {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  border-radius: 8px;
+}
+.ft-auth .ft-hint { font-size: 13px; color: var(--color-text-muted); margin: 6px 0 0; }
+.ft-auth .ft-error { font-size: 13.5px; color: #b42318; margin: 6px 0 0; }
+.ft-auth .ft-alert {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef3f2;
+  border: 1px solid #fecdca;
+  color: #912018;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.ft-auth .ft-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--color-text-body); margin: 0 0 14px; cursor: pointer; }
+.ft-auth .ft-check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--color-primary); }
+.ft-auth .ft-auth-foot { text-align: center; margin: 20px 0 0; font-size: 15px; color: var(--color-text-body); }
+.ft-auth .ft-auth-foot a { font-weight: 600; }

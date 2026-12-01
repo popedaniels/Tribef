@@ -65,10 +65,14 @@ export default function CampaignDashboardLayout({
       description="Fund&Trace campaign dashboard"
     >
       <Wrapper className="d-flex">
-        <aside>
-          <div className="px-4 mb-4 mt-5">
-            <div className="py-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
-              <p className="mb-0">{title}</p>
+        <aside className="ft-dash-aside" aria-label="Campaign navigation">
+          <Link href="/dashboard" className="ft-dash-back">
+            ← All campaigns
+          </Link>
+          <div className="ft-dash-who">
+            <div>
+              <p className="ft-dash-sub">Campaign</p>
+              <p className="ft-dash-name">{title}</p>
             </div>
           </div>
           <div className="d-flex flex-column mb-5">
@@ -79,21 +83,7 @@ export default function CampaignDashboardLayout({
                 active == 1 ? "active" : ""
               }`}>
 
-              {active == 1 ? (
-                <img
-                  src="/images/icons/dashboard.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              ) : (
-                <img
-                  src="/images/icons/dashboardInactive.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              )}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></svg>
               <h3 className="mb-0 ml-4">Dashboard</h3>
 
             </Link>
@@ -104,21 +94,7 @@ export default function CampaignDashboardLayout({
                 active == 2 ? "active" : ""
               }`}>
 
-              {active == 2 ? (
-                <img
-                  src="/images/icons/sendMailActive.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              ) : (
-                <img
-                  src="/images/icons/mail.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              )}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
               <h3 className="mb-0 ml-4">Send Email</h3>
 
             </Link>
@@ -129,21 +105,7 @@ export default function CampaignDashboardLayout({
                 active == 3 ? "active" : ""
               }`}>
 
-              {active == 3 ? (
-                <img
-                  src="/images/icons/socialActive.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              ) : (
-                <img
-                  src="/images/icons/dshare.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              )}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></svg>
               <h3 className="mb-0 ml-4">Socials</h3>
 
             </Link>
@@ -154,53 +116,19 @@ export default function CampaignDashboardLayout({
                 active == 4 ? "active" : ""
               }`}>
 
-              {active == 4 ? (
-                <img
-                  src="/images/icons/fundingRequestActive.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              ) : (
-                <img
-                  src="/images/icons/fundingRequest.svg"
-                  width="20px"
-                  height="20px"
-                  alt="dashboardIcons"
-                />
-              )}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg>
               <h3 className="mb-0 ml-4">Funding Request</h3>
 
             </Link>
           </div>
-          <Link href="/StartACampaign" passHref>
-
-            <div className="d-flex align-items-center mb-5 px-3">
-              <img
-                src="/images/icons/add.svg"
-                width="20px"
-                height="20px"
-                alt="dashboardIcons"
-                style={{ opacity: 0.3 }}
-              />
-              <p className="mb-0 ml-3">Add another campaign</p>
-            </div>
-
-          </Link>
-          <Link href="/help" passHref>
-
-            <div className="d-flex align-items-center mb-5 px-3">
-              <img
-                src="/images/icons/questionmark.svg"
-                width="20px"
-                height="20px"
-                alt="dashboardIcons"
-                style={{ opacity: 0.3 }}
-              />
-              <p className="mb-0 ml-3">Need some help?</p>
-            </div>
-
-          </Link>
+          <div className="ft-dash-foot">
+            <Link href="/StartACampaign" className="ft-btn ft-btn--secondary ft-btn--block">
+              Start another campaign
+            </Link>
+            <Link href="/help/fundraisers" className="ft-dash-help">
+              Help for organisers
+            </Link>
+          </div>
         </aside>
         <main>
           <div

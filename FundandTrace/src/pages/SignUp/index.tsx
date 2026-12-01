@@ -1,12 +1,31 @@
 import Link from "next/link";
 import React, { useEffect } from "react";
-import styled from "styled-components";
-import Navbar from "../../components/Navbar/Navbar";
 import { useSelector } from "react-redux";
-import { selectAuthStateState } from "../../../store/slices/authSlice";
 import { useRouter } from "next/router";
+import { selectAuthStateState } from "../../../store/slices/authSlice";
 import Layout from "../../components/Layout";
+import AuthShell from "../../components/auth/AuthShell";
 import { useRehydrated } from "../../hooks/useRequireAuth";
+import styles from "../../components/auth/AccountType.module.scss";
+
+// Step 1 of sign-up: who is raising money. The choice decides the checks and
+// the payout route, so each option says plainly what it means.
+const OPTIONS = [
+  {
+    href: "/SignUp/individual",
+    title: "For myself or someone I know",
+    who: "Individuals, families, community groups",
+    points: ["Raise for medical bills, school fees, emergencies or a local project", "Verify your identity once before the first payout", "Pay suppliers directly or receive money yourself"],
+    cta: "Continue as an individual",
+  },
+  {
+    href: "/SignUp/charities",
+    title: "For a registered charity or NGO",
+    who: "Charities, NGOs, schools, hospitals",
+    points: ["A public charity page that lists all your campaigns", "We check your registration with the charity regulator", "Gift Aid on UK donations where you're eligible"],
+    cta: "Continue as a charity",
+  },
+];
 
 export default function StepOne() {
   const { authenticated } = useSelector(selectAuthStateState);
@@ -18,217 +37,30 @@ export default function StepOne() {
   }, [rehydrated, authenticated, router]);
 
   return (
-    <Layout
-      title="Fund&Trace | Sign Up"
-      description="Sign Up to Fund&Trace, The leading fundraising platform"
-    >
-      <Wrapper>
-        <div className="w-100 bg-white">
-          <header className="header d-md-flex justify-content-between align-items-center custom-container d-none">
-            <Link href="/" passHref>
-
-              <img
-                src="/images/logo.png"
-                alt="fundandtraceLogo"
-                width={78}
-                height={55}
-              />
-
-            </Link>
-            <div className="d-flex align-items-center">
-              <p className="mb-0 mr-3">Already have an account?</p>
-              <Link
-                href="/SignUp/SignIn"
-                passHref
-                className="mb-0"
-                style={{ color: "var(--color-primary)" }}>
-                
-                  Sign in
-                
+    <Layout title="Create an account | Fund&Trace" description="Create a Fund&Trace account to start a campaign or follow your donations.">
+      <AuthShell switchText="Already have an account?" switchHref="/SignUp/SignIn" switchLabel="Sign in" wide aside={false}>
+        <div className="ft-auth">
+          <h1>Create your account</h1>
+          <p className="ft-auth-lead">Who are you raising money for? Donors don&apos;t need an account: they can give from any campaign page.</p>
+          <div className={styles.options}>
+            {OPTIONS.map((o) => (
+              <Link key={o.href} href={o.href} className={styles.option}>
+                <span className={styles.who}>{o.who}</span>
+                <h2>{o.title}</h2>
+                <ul>
+                  {o.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+                <span className={`ft-btn ft-btn--primary ft-btn--block ${styles.cta}`}>{o.cta} →</span>
               </Link>
-            </div>
-          </header>
-          <div className="d-block d-md-none">
-            <Navbar />
+            ))}
           </div>
+          <p className="ft-auth-foot">
+            Already have an account? <Link href="/SignUp/SignIn">Sign in</Link>
+          </p>
         </div>
-        <main className="d-flex justify-content-center align-items-center">
-          <section className="d-flex flex-column justify-content-center align-items-center">
-            <h2 className="text-heading mb-5 text-center">Sign up as a/an?</h2>
-            <article
-              className="d-flex flex-column flex-md-row mb-4 box-row flex-wrap w-100"
-              style={{ justifyContent: "space-between" }}
-            >
-              <div className="p-4 box">
-                <p className="text-blue mb-3">Individual</p>
-                <p className="mb-3">
-                  I’m an <b>Individual</b>
-                </p>
-                <div className="d-flex align-items-center mb-2">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Standard dashboard</p>
-                </div>
-                <div className="d-flex align-items-center mb-2">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Campaign Dashboard</p>
-                </div>
-                <div className="d-flex align-items-center mb-4">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Personalized Settings, etc.</p>
-                </div>
-                <button
-                  className="btn mt-4"
-                  onClick={() => router.push(`/SignUp/individual`)}
-                >
-                  <p className="mb-0 text-white">Continue</p>
-                </button>
-              </div>
-
-              <div className="p-4 box mt-4 mt-md-0">
-                <p className="text-blue mb-3">Charity</p>
-                <p className="mb-3">
-                  I’m a <b>Charity</b> organization
-                </p>
-                <div className="d-flex align-items-center mb-2">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Charity Page</p>
-                </div>
-                <div className="d-flex align-items-center mb-2">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Standard dashboard</p>
-                </div>
-                <div className="d-flex align-items-center mb-4">
-                  <img
-                    src="/images/icons/blueCheck.svg"
-                    alt="check"
-                    width="20px"
-                    height="20px"
-                    className="mr-3"
-                  />
-                  <p className="mb-0">Campaign Dashboard, etc.</p>
-                </div>
-                <button
-                  className="btn mt-4"
-                  onClick={() => router.push(`/SignUp/charities`)}
-                >
-                  <p className="mb-0 text-white">Continue</p>
-                </button>
-              </div>
-            </article>
-          </section>
-        </main>
-      </Wrapper>
+      </AuthShell>
     </Layout>
   );
 }
-
-const Wrapper = styled.div`
-  min-height: 100vh;
-  background: #f9f9f9;
-  .header {
-    height: 70px;
-  }
-  main {
-    padding: 50px;
-    @media screen and (max-width: 767px) {
-      width: 100%;
-      padding: 125px 15px 50px 15px;
-    }
-    @media screen and (min-width: 768px) and (max-width: 1023px) {
-      width: 100%;
-    }
-
-    section {
-      box-shadow: -2px 4px 48px rgba(50, 50, 71, 0.05),
-        2px 10px 24px rgba(50, 50, 71, 0.05);
-      border-radius: 4px;
-      width: 900px;
-      @media screen and (max-width: 767px) {
-        width: 100%;
-        max-width: 500px;
-        padding: 39px 15px;
-      }
-
-      .box-row {
-        @media screen and (max-width: 767px) {
-          width: 100%;
-        }
-      }
-      padding: 39px 62px;
-      @media screen and (min-width: 768px) and (max-width: 1023px) {
-        padding: 39px 25px;
-      }
-      background-color: white;
-      .text {
-        font-style: normal;
-        font-weight: 400;
-        font-size: 18px;
-        line-height: 24px;
-        color: #979797;
-      }
-      .box {
-        background: #fafafa;
-        border: 0.5px solid #cccccc;
-        box-sizing: border-box;
-        border-radius: 4px;
-        width: 47%;
-
-        @media screen and (max-width: 767px) {
-          width: 100%;
-        }
-      }
-      .bottomBox {
-        @media screen and (min-width: 768px) and (max-width: 1199px) {
-          margin-top: 20px !important;
-        }
-      }
-      button {
-        background: var(--color-primary);
-        box-shadow: 0px 2px 4px rgba(50, 50, 71, 0.06),
-          0px 2px 2px rgba(50, 50, 71, 0.06);
-        border-radius: 4px;
-        display: flex;
-        width: 100%;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        padding: 15px 30px;
-        transition: 0.3s ease;
-        &:hover {
-          opacity: 0.8;
-          transition: 0.3s ease;
-        }
-      }
-    }
-  }
-`;

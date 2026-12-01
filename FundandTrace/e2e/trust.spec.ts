@@ -39,7 +39,7 @@ test.describe("Campaign, sharing, vendors and fees", () => {
     await expect(page.getByRole("heading", { name: "Payouts from campaigns" })).toBeVisible();
   });
 
-  for (const path of ["/", `/campaign/${NG}`, `/donate/${UK}`, "/fees", "/vendors"]) {
+  for (const path of ["/", `/campaign/${NG}`, `/donate/${UK}`, "/fees", "/vendors", "/SignUp/SignIn", "/SignUp", "/SignUp/individual", "/SignUp/charities", "/ForgotPassword"]) {
     test(`no horizontal scrolling and no serious a11y violations: ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -50,6 +50,23 @@ test.describe("Campaign, sharing, vendors and fees", () => {
       expect(serious).toEqual([]);
     });
   }
+});
+
+test.describe("Layout", () => {
+  test("the floating escrow help never sits under the phone navigation dock", async ({ page, isMobile }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const pill = page.getByRole("button", { name: "How your donation is protected" });
+    if (isMobile) await expect(pill).toBeHidden();
+    else await expect(pill).toBeVisible();
+  });
+
+  test("sign-in fields have visible labels", async ({ page }) => {
+    await page.goto("/SignUp/SignIn");
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "How your donation is protected" })).toHaveCount(0);
+  });
 });
 
 test.describe("Offline and data saver", () => {

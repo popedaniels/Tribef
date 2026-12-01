@@ -54,7 +54,6 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   }
 }
 
-const FALLBACK_IMAGE = "/images/stories/water_story.jpg";
 const SITE = "https://fundandtrace.com";
 
 const initials = (name?: string) =>
@@ -80,7 +79,7 @@ export default function CampaignPage({ campaign }: CampaignPageProps) {
   const [showDonors, setShowDonors] = useState(false);
   const [related, setRelated] = useState<CampaignSummary[]>([]);
   const [relatedLoading, setRelatedLoading] = useState(true);
-  const [imgSrc, setImgSrc] = useState(campaign?.basicInformation?.campaignImage || FALLBACK_IMAGE);
+  const [imgSrc, setImgSrc] = useState(campaign?.basicInformation?.campaignImage || "");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const loadRelated = useCallback(async () => {
@@ -100,7 +99,7 @@ export default function CampaignPage({ campaign }: CampaignPageProps) {
   }, [router.query.id, loadRelated]);
 
   useEffect(() => {
-    setImgSrc(campaign?.basicInformation?.campaignImage || FALLBACK_IMAGE);
+    setImgSrc(campaign?.basicInformation?.campaignImage || "");
   }, [campaign?.basicInformation?.campaignImage]);
 
   const view = useMemo(() => {
@@ -235,17 +234,20 @@ export default function CampaignPage({ campaign }: CampaignPageProps) {
 
           <div className={styles.layout}>
             <div className={styles.main}>
-              <figure className={styles.hero}>
-                <img
-                  src={cdnImage(imgSrc, 1200)}
-                  {...responsiveImage(imgSrc, [480, 800, 1200], "(max-width: 900px) 100vw, 760px")}
-                  alt={title}
-                  // The hero is the largest paint: fetch it first, never lazily.
-                  fetchPriority="high"
-                  decoding="async"
-                  onError={() => setImgSrc(FALLBACK_IMAGE)}
-                />
-              </figure>
+              {/* No photo: no hero (never a stock photo that could pass for this campaign). */}
+              {imgSrc && (
+                <figure className={styles.hero}>
+                  <img
+                    src={cdnImage(imgSrc, 1200)}
+                    {...responsiveImage(imgSrc, [480, 800, 1200], "(max-width: 900px) 100vw, 760px")}
+                    alt={title}
+                    // The hero is the largest paint: fetch it first, never lazily.
+                    fetchPriority="high"
+                    decoding="async"
+                    onError={() => setImgSrc("")}
+                  />
+                </figure>
+              )}
 
               {/* Mobile: the money summary sits right under the photo. */}
               <div className={styles.mobileSummary}>

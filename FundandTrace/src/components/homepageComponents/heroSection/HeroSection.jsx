@@ -95,7 +95,7 @@ export default function HeroSection() {
                   </div>
                   <div className={styles.metricRow}>
                     <span>Stage 2 · Hospital theatre invoice</span>
-                    <strong>$9,000</strong>
+                    <strong>KSh 1,150,000</strong>
                   </div>
                   <p className={styles.metricNote}>Paid directly to the clinic. Recorded on the campaign&apos;s ledger.</p>
                 </div>

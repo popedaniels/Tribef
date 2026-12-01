@@ -59,10 +59,14 @@ export default function DashboardLayout({
   return (
     <Layout url="https://fundandtrace.com" ogImage="/og-image.jpg" title={`Dashboard | ${page}`} description="Fund&Trace Dashboard">
       <Wrapper className="d-flex">
-        <aside>
-          <div className="px-4 mb-4 mt-5">
-            <div className="py-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
-              <p className="mb-0">{`${profile?.firstName} ${profile?.lastName}`}</p>
+        <aside className="ft-dash-aside" aria-label="Dashboard navigation">
+          <div className="ft-dash-who">
+            <span className="ft-dash-avatar" aria-hidden="true">
+              {`${profile?.firstName?.charAt(0) || ""}${profile?.lastName?.charAt(0) || ""}`}
+            </span>
+            <div>
+              <p className="ft-dash-name">{`${profile?.firstName || ""} ${profile?.lastName || ""}`.trim() || "Your account"}</p>
+              {profile?.email && <p className="ft-dash-sub">{profile.email}</p>}
             </div>
           </div>
           <div className="d-flex flex-column mb-5">
@@ -136,6 +140,16 @@ export default function DashboardLayout({
 
             </Link>
             <Link
+              href={`/dashboard/subscriptions`}
+              passHref
+              className={`navlink d-flex align-items-center pl-4 ${active == 5 ? "active" : ""}`}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-3-6.7" />
+                <path d="M21 4v5h-5" />
+              </svg>
+              <h3 className="mb-0 ml-4">Monthly giving</h3>
+            </Link>
+            <Link
               href={`/dashboard/settings`}
               passHref
               className={`navlink d-flex align-items-center pl-4 ${
@@ -159,34 +173,14 @@ export default function DashboardLayout({
 
             </Link>
           </div>
-          <Link href="/StartACampaign" passHref>
-
-            <div className="d-flex align-items-center mb-5 px-3">
-              <img
-                src="/images/icons/add.svg"
-                width="20px"
-                height="20px"
-                alt="addIcon"
-                style={{ opacity: 0.3 }}
-              />
-              <p className="mb-0 ml-3">Start a campaign</p>
-            </div>
-
-          </Link>
-          <Link href="/help" passHref>
-
-            <div className="d-flex align-items-center mb-5 px-3">
-              <img
-                src="/images/icons/questionmark.svg"
-                width="20px"
-                height="20px"
-                alt="questionMarkIcon"
-                style={{ opacity: 0.3 }}
-              />
-              <p className="mb-0 ml-3">Need some help?</p>
-            </div>
-
-          </Link>
+          <div className="ft-dash-foot">
+            <Link href="/StartACampaign" className="ft-btn ft-btn--primary ft-btn--block">
+              Start a campaign
+            </Link>
+            <Link href="/help/fundraisers" className="ft-dash-help">
+              Help for organisers
+            </Link>
+          </div>
         </aside>
         <main style={{ minWidth: "calc(100% - 300px)" }}>
           <div

@@ -12,56 +12,43 @@ import {
 } from "../../store/slices/adminAuthStateSlice";
 import { useAdminRehydrated } from "../hooks/useRequireAuth";
 
-const navLinks = [
+// Grouped by the job an admin is doing. `title` must match the `active`
+// prop each admin page passes.
+const navGroups: { label: string; links: { link: string; title: string }[] }[] = [
   {
-    link: "/",
-    title: "Overview",
+    label: "",
+    links: [
+      { link: "/", title: "Overview" },
+      { link: "/metrics", title: "Metrics" },
+    ],
   },
   {
-    link: "/campaigns",
-    title: "Campaigns",
+    label: "Money",
+    links: [
+      { link: "/fundingRequests", title: "Funding Requests" },
+      { link: "/refunds", title: "Refunds" },
+      { link: "/reconciliation", title: "Reconciliation" },
+      { link: "/giving", title: "Giving" },
+    ],
   },
   {
-    link: "/users",
-    title: "Users",
+    label: "Trust & safety",
+    links: [
+      { link: "/identity", title: "Identity checks" },
+      { link: "/disputes", title: "Disputes" },
+      { link: "/vendors", title: "Vendors" },
+    ],
   },
   {
-    link: "/fundingRequests",
-    title: "Funding Requests",
-  },
-  {
-    link: "/helpdesk",
-    title: "Help Desk",
-  },
-  {
-    link: "/refunds",
-    title: "Refunds",
-  },
-  {
-    link: "/disputes",
-    title: "Disputes",
-  },
-  {
-    link: "/identity",
-    title: "Identity checks",
-  },
-  {
-    link: "/giving",
-    title: "Giving",
-  },
-  {
-    link: "/vendors",
-    title: "Vendors",
-  },
-  {
-    link: "/metrics",
-    title: "Metrics",
-  },
-  {
-    link: "/reconciliation",
-    title: "Reconciliation",
+    label: "People & campaigns",
+    links: [
+      { link: "/campaigns", title: "Campaigns" },
+      { link: "/users", title: "Users" },
+      { link: "/helpdesk", title: "Help Desk" },
+    ],
   },
 ];
+const navLinks = navGroups.flatMap((g) => g.links);
 
 interface AdminLayoutProps {
   active: string;
@@ -96,109 +83,165 @@ export default function AdminLayout({ active, children }: AdminLayoutProps) {
 
   return (
     <Wrapper>
-      <header>
-        <nav className="d-flex justify-content-between align-items-center mx-auto">
-          <img
-            src="/images/logo.png"
-            alt="f&T logo"
-            width="63px"
-            height="48px"
-          />
-          <div
-            className="links ml-5 pl-4 d-flex align-items-center"
-            style={{ height: 70 }}
-          >
-            {navLinks.map((links, i) => (
-              <div
-                className="position-relative mx-2 h-100 d-flex align-items-center justify-content-center"
-                key={i}
-              >
+      <aside className="adminSide" aria-label="Admin navigation">
+        <Link href="/admin" className="adminLogo" aria-label="Admin overview">
+          <img src="/images/logo.png" alt="" width={63} height={48} />
+          <span>Admin</span>
+        </Link>
+        <nav>
+          {navGroups.map((g) => (
+            <div key={g.label || "main"} className="adminGroup">
+              {g.label && <p className="adminGroupLabel">{g.label}</p>}
+              {g.links.map((l) => (
                 <Link
-                  href={`/admin${links.link}`}
-                  passHref
-                  className="px-2"
-                  style={{
-                    color: active == links.title ? "var(--color-primary)" : "#5F6672",
-                    fontWeight: active == links.title ? 500 : 400,
-                  }}>
-
-                  {links.title}
-
+                  key={l.link}
+                  href={`/admin${l.link === "/" ? "" : l.link}`}
+                  className={`adminLink ${active == l.title ? "isActive" : ""}`}
+                  aria-current={active == l.title ? "page" : undefined}
+                >
+                  {l.title === "Funding Requests" ? "Funding requests" : l.title === "Help Desk" ? "Help desk" : l.title}
                 </Link>
-                {active == links.title && (
-                  <div
-                    className="position-absolute"
-                    style={{
-                      bottom: 0,
-                      height: 2,
-                      width: "100%",
-                      background: "var(--color-primary)",
-                    }}
-                  ></div>
-                )}
-              </div>
-            ))}
-          </div>
-          <div className="notification d-flex align-items-center">
-            <Link href="/admin/settings" passHref legacyBehavior>
-              <button className="">
-                <img src="/images/icons/settingsIcon.svg" alt="settings Icon" />
-              </button>
-            </Link>
-            <Link href="/admin/notifications" passHref legacyBehavior>
-              <button className="ml-2">
-                <img src="/images/icons/notification.svg" alt="settings Icon" />
-              </button>
-            </Link>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="adminFoot">
+          <Link href="/admin/settings" className="adminLink">
+            Settings
+          </Link>
+          <button type="button" className="ft-plain adminLink" onClick={() => dispatch(adminLogout())}>
+            Log out
+          </button>
+        </div>
+      </aside>
 
-            <button
-              className="ml-2 d-flex align-items-center"
-              onClick={() => dispatch(adminLogout())}
-            >
-              <img src="/images/icons/loginIcon.svg" alt="settings Icon" />
-              <p className="ml-2 mb-0">Log out</p>
-            </button>
-          </div>
+      {/* Phones and tablets: logo bar + a scrollable row of sections. */}
+      <header className="adminTop">
+        <div className="adminTopBar">
+          <Link href="/admin" className="adminLogo" aria-label="Admin overview">
+            <img src="/images/logo.png" alt="" width={48} height={36} />
+            <span>Admin</span>
+          </Link>
+          <button type="button" className="ft-plain adminLogout" onClick={() => dispatch(adminLogout())}>
+            Log out
+          </button>
+        </div>
+        <nav className="adminTabs" aria-label="Admin sections">
+          {navLinks.map((l) => (
+            <Link key={l.link} href={`/admin${l.link === "/" ? "" : l.link}`} className={`adminTab ${active == l.title ? "isActive" : ""}`} aria-current={active == l.title ? "page" : undefined}>
+              {l.title === "Funding Requests" ? "Funding requests" : l.title === "Help Desk" ? "Help desk" : l.title}
+            </Link>
+          ))}
         </nav>
       </header>
-      <main className="mx-auto">{children}</main>
+
+      <main className="adminMain">{children}</main>
     </Wrapper>
   );
 }
 
 const Wrapper = styled.section`
-  background: url("/images/adminBackground.png");
-  padding-bottom: 50px;
-  background-size: cover;
-  background-repeat: no-repeat;
   min-height: 100vh;
-  width: 100vw;
-  header {
-    box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.06);
-    background: white;
-    nav {
-      max-width: 1440px;
-      height: 70px;
-      padding: 0 100px;
-      @media screen and (max-width: 1300px) {
-        padding: 0px 40px;
-      }
-      .links {
-        a {
-          text-decoration: none !important;
-        }
-      }
-      .notification {
-        button {
-          border: none !important;
-          outline: none;
-          background: transparent;
-          img {
-            height: 21px;
-            width: 22px;
-          }
-        }
-      }
+  background: var(--color-canvas);
+  @media (min-width: 1100px) {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .adminLogo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none !important;
+    span {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
     }
+  }
+
+  .adminSide {
+    display: none;
+    @media (min-width: 1100px) {
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 20px 12px;
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+    }
+    .adminLogo { padding: 0 8px 16px; }
+  }
+  .adminGroup { margin-bottom: 14px; }
+  .adminGroupLabel {
+    margin: 0 0 4px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .adminLink {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 14.5px;
+    color: var(--color-text-body);
+    text-decoration: none !important;
+    &:hover { background: var(--color-border-subtle); color: var(--color-text-heading); }
+    &.isActive { background: var(--color-primary-light); color: var(--color-primary); font-weight: 600; }
+  }
+  .adminFoot {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .adminTop {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    @media (min-width: 1100px) { display: none; }
+  }
+  .adminTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 6px;
+  }
+  .adminLogout { font-size: 14px; font-weight: 600; color: var(--color-primary); padding: 8px 4px; }
+  .adminTabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 16px 10px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .adminTab {
+    flex: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    font-size: 14px;
+    white-space: nowrap;
+    color: var(--color-text-body);
+    text-decoration: none !important;
+    &.isActive { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+  }
+
+  .adminMain {
+    min-width: 0;
+    padding-bottom: 50px;
   }
 `;

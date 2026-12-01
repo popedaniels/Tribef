@@ -182,6 +182,17 @@
   border-top: 1px solid #eef2f8;
   flex-wrap: wrap;
 
+  // Phones: three equal columns instead of wrapping one stat onto its own row.
+  @media (max-width: 575px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+
+    .statItem strong { font-size: 18px; }
+    .statItem span { font-size: 12px; line-height: 1.35; }
+  }
+
   :global([data-theme="dark"]) &,
   :global(.dark-theme) & {
     border-top-color: rgba(255, 255, 255, 0.08);

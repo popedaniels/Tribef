@@ -14,7 +14,7 @@ import UpdateComponent from "../../../components/composed/UpdatesComponent";
 import { toast } from "../../../../store/slices/ToastSlice";
 import {
   addCommaToNumber,
-  getCurrency,
+  formatMoney,
   getDaysRemaining,
   getTimeDiff,
   grabErrorMessage,
@@ -135,8 +135,9 @@ export default function Dashboard({ campaign, campaignId }: DashboardProps) {
       ) : (
         <Wrapper className="mx-auto" style={{ maxWidth: 1140 }}>
           <div className="custom pb-5">
-            <h2 className="text-heading mb-5 mt-4" style={{ color: "var(--color-primary)" }}>
-              YOUR CAMPAIGN IS LIVE!
+            <h2 className="text-heading mb-5 mt-4" style={{ fontSize: 26 }}>
+              <span className="ft-chip ft-chip--ok" style={{ verticalAlign: "middle", marginRight: 10, fontSize: 13 }}>Live</span>
+              {campaign?.basicInformation?.campaignTitle || "Your campaign"}
             </h2>
             <div className="d-flex flex-column flex-md-row justify-content-between mb-4">
               <div
@@ -148,7 +149,7 @@ export default function Dashboard({ campaign, campaignId }: DashboardProps) {
                     "-2px 4px 48px rgba(50, 50, 71, 0.05), 2px 10px 24px rgba(50, 50, 71, 0.05)",
                 }}
               >
-                <h2 className="text-medium-heading mb-3">Post An Update</h2>
+                <h2 className="text-medium-heading mb-3">Post an update</h2>
                 <p className="mb-3">
                   Any update is an opportunity for potential donors to inform
                   and participate. On your campaign page, posts will appear.
@@ -238,7 +239,7 @@ export default function Dashboard({ campaign, campaignId }: DashboardProps) {
                     </p>
                   </div>
                 </div>
-                <p className="text-small">Share Your Campaign</p>
+                <p className="text-small">Share your campaign</p>
                 <div className="d-flex align-items-center mb-5">
                   <a
                     target="_blank"
@@ -338,8 +339,7 @@ export default function Dashboard({ campaign, campaignId }: DashboardProps) {
 
                           <div className="d-flex aligm-items-center mt-3">
                             <p className="mb-0 text-small">
-                              {getCurrency(campaign?.funding?.currency)}
-                              {Math.round(donation?.amount)}
+                              {formatMoney(Number(donation?.amount) || 0, campaign?.funding?.currency)}
                             </p>
                             <p className="mb-0 ml-2 text-small">
                               {" "}

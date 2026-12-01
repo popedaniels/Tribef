@@ -1,6 +1,6 @@
 import { cdnImage, responsiveImage } from "../../utils/cloudinary";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { formatMoney } from "../helperFunctions/helperFunctions";
 import styles from "./CampaignCard.module.scss";
 
@@ -11,10 +11,11 @@ export default function CampaignCard({ campaign }) {
   const currency = campaign?.funding?.currency;
   const frozen = Boolean(campaign?.disputeGovernance?.isLocked);
 
-  const imageSrc =
-    campaign?.basicInformation?.campaignImage ||
-    campaign?.campaignImage ||
-    "/images/stories/water_story.jpg";
+  // No photo: a branded tile, never a stock photo that could be mistaken
+  // for this campaign's beneficiaries.
+  const imageSrc = campaign?.basicInformation?.campaignImage || campaign?.campaignImage || "";
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = Boolean(imageSrc) && !imageFailed;
 
   const locationText =
     campaign?.basicInformation?.locationState && campaign?.basicInformation?.locationCountry
@@ -29,20 +30,23 @@ export default function CampaignCard({ campaign }) {
       <article className={styles.container}>
         {/* Card Media Header */}
         <div className={styles.imageWrapper}>
-          <img
-            className={styles.cardImg}
-            src={cdnImage(imageSrc, 640)}
-            {...responsiveImage(imageSrc, [360, 480, 640, 960], "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 360px")}
-            loading="lazy"
-            decoding="async"
-            width={640}
-            height={427}
-            alt={campaign?.basicInformation?.campaignTitle || "Campaign"}
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = "/images/stories/water_story.jpg";
-            }}
-          />
+          {showImage ? (
+            <img
+              className={styles.cardImg}
+              src={cdnImage(imageSrc, 640)}
+              {...responsiveImage(imageSrc, [360, 480, 640, 960], "(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 360px")}
+              loading="lazy"
+              decoding="async"
+              width={640}
+              height={427}
+              alt={campaign?.basicInformation?.campaignTitle || "Campaign"}
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <div className={styles.placeholder} data-category={String(category).toLowerCase()} aria-hidden="true">
+              <span>{String(campaign?.basicInformation?.campaignTitle || category).trim().charAt(0).toUpperCase()}</span>
+            </div>
+          )}
           <div className={styles.badgeOverlay}>
             <span className={styles.categoryBadge}>{category}</span>
             {frozen ? (

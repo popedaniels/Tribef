@@ -195,3 +195,24 @@
     }
   }
 }
+// Shown when a campaign has no photo (or it fails to load).
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eef0fd 0%, #dfe3fb 100%);
+
+  span {
+    font-family: var(--font-heading, inherit);
+    font-size: 64px;
+    font-weight: 800;
+    color: rgba(79, 91, 213, 0.35);
+    line-height: 1;
+  }
+
+  &[data-category="medical"] { background: linear-gradient(135deg, #e8f6f1 0%, #cdeee2 100%); span { color: rgba(4, 120, 87, 0.35); } }
+  &[data-category="education"] { background: linear-gradient(135deg, #fff6e5 0%, #fde7bd 100%); span { color: rgba(180, 83, 9, 0.35); } }
+  &[data-category="emergency"] { background: linear-gradient(135deg, #fdeceb 0%, #f9d3cf 100%); span { color: rgba(185, 28, 28, 0.3); } }
+}

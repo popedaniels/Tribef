@@ -68,7 +68,7 @@ export default function Subscriptions() {
   };
 
   return (
-    <DashboardLayout active={2} page="Monthly giving">
+    <DashboardLayout active={5} page="Monthly giving">
       <section className="custom-container my-5" style={{ maxWidth: 820 }}>
         <h1 className="text-heading mb-2" style={{ fontSize: 28 }}>
           Monthly giving

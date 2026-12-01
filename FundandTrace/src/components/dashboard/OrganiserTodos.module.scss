@@ -14,7 +14,14 @@
     gap: 14px;
     padding: 12px 0;
     & + li { border-top: 1px solid var(--color-border-subtle); }
-    @media (max-width: 575px) { flex-wrap: wrap; }
+    // Phones: label, text and action stacked, so the text gets the full width.
+    @media (max-width: 575px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      > :global(.ft-chip), > a { justify-self: start; }
+    }
   }
   p { margin: 0; color: var(--color-text-body); }
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 import React, { useEffect, useCallback } from "react";
 import styled from "styled-components";
 import { useState } from "react";
-import Navbar from "../../components/Navbar/Navbar";
 import { useSelector } from "react-redux";
 import {
   selectSignUpState,
@@ -17,6 +16,7 @@ import { toast } from "../../../store/slices/ToastSlice";
 import axios from "axios";
 import TermsModal from "../../components/composed/Modal/DefaultModal/TermsModal";
 import Layout from "../../components/Layout";
+import AuthShell from "../../components/auth/AuthShell";
 import { useAppDispatch } from "./../../../store/hooks";
 import {
   getAllCountries as locationGetAllCountries,
@@ -126,8 +126,7 @@ export default function StepOne() {
       } else {
         dispatch(toast(true, "Please Fill in the mandatory fields", "error"));
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
@@ -153,8 +152,7 @@ export default function StepOne() {
       const data = await locationGetStates(country);
       setStates(data);
       setAllStates(data);
-    } catch (err) {
-    }
+    } catch (err) {}
   }, [country]);
 
   const getCountries = async () => {
@@ -165,8 +163,7 @@ export default function StepOne() {
         setCode("+" + response.calling_code);
         setFlag(response.flag);
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   const getAllCountries = async () => {
@@ -175,8 +172,7 @@ export default function StepOne() {
       setAllCountries(data);
       setPhones(data);
       setCountries(data);
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {
@@ -187,8 +183,8 @@ export default function StepOne() {
   const handlePhoneSearch = useCallback(() => {
     setPhones(
       allCountries?.filter((phone) =>
-        phone?.name?.toLowerCase().includes(selectedPhone?.toLowerCase())
-      )
+        phone?.name?.toLowerCase().includes(selectedPhone?.toLowerCase()),
+      ),
     );
   }, [allCountries, selectedPhone]);
 
@@ -199,8 +195,8 @@ export default function StepOne() {
   const handleCountrySearch = useCallback(() => {
     setCountries(
       allCountries?.filter((country) =>
-        country?.name?.toLowerCase().includes(selectedCountry?.toLowerCase())
-      )
+        country?.name?.toLowerCase().includes(selectedCountry?.toLowerCase()),
+      ),
     );
   }, [allCountries, selectedCountry]);
 
@@ -211,8 +207,8 @@ export default function StepOne() {
   const handleStateSearch = useCallback(() => {
     setStates(
       allStates?.filter((State) =>
-        State?.name?.toLowerCase().includes(selectedState?.toLowerCase())
-      )
+        State?.name?.toLowerCase().includes(selectedState?.toLowerCase()),
+      ),
     );
   }, [allStates, selectedState]);
 
@@ -229,37 +225,12 @@ export default function StepOne() {
       title="Fund&Trace | Sign Up"
       description="Sign Up to Fund&Trace, The leading fundraising platform"
     >
-      <Wrapper>
-        <div className="w-100 bg-white">
-          <header className="header d-md-flex justify-content-between align-items-center custom-container d-none">
-            <Link href="/" passHref>
-
-              <img
-                src="/images/logo.png"
-                alt="fundandtraceLogo"
-                width={78}
-                height={55}
-              />
-
-            </Link>
-            <div className="d-flex align-items-center">
-              <p className="mb-0 mr-3">Already have an account?</p>
-              <Link
-                href="/SignUp/SignIn"
-                passHref
-                className="mb-0"
-                style={{ color: "var(--color-primary)" }}>
-                
-                  Sign in
-                
-              </Link>
-            </div>
-          </header>
-          <div className="d-block d-md-none">
-            <Navbar />
-          </div>
-        </div>
-        <main className="">
+      <AuthShell
+        switchText="Already have an account?"
+        switchHref="/SignUp/SignIn"
+        switchLabel="Sign in"
+      >
+        <Wrapper className="ft-auth">
           {signUpState.signUpFailed.status && (
             <div className="error text-center">
               <p className="my-4 text-danger">
@@ -268,54 +239,76 @@ export default function StepOne() {
             </div>
           )}
           <article className="d-flex flex-column  mx-auto">
-            <p className="mb-4 text-blue text-center">SIGN UP</p>
-            <h2 className="text-heading mb-4 text-center">Let’s go!</h2>
+            <h1>Create your account</h1>
+            <p className="ft-auth-lead">
+              You’ll use this to start campaigns, request payouts and post
+              updates.
+            </p>
             <div className="d-flex justify-content-between mb-4">
+              <div className="ft-field ft-half">
+                <label className="ft-label" htmlFor="f-first-name">
+                  First name
+                </label>
+                <input
+                  id="f-first-name"
+                  type="text"
+                  name="firstName"
+                  className={`name ${fNameError ? "error" : ""}`}
+                  placeholder=""
+                  value={fName}
+                  onChange={(e) => {
+                    setFNameError(false);
+                    setFName(e.target.value);
+                  }}
+                />
+              </div>
+              <div className="ft-field ft-half">
+                <label className="ft-label" htmlFor="f-last-name">
+                  Last name
+                </label>
+                <input
+                  id="f-last-name"
+                  type="text"
+                  className={`name ${lNameError ? "error" : ""}`}
+                  placeholder=""
+                  value={lName}
+                  name="lastName"
+                  onChange={(e) => {
+                    setLNameError(false);
+                    setLName(e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+            <div className="ft-field">
+              <label className="ft-label" htmlFor="email">
+                Email address
+              </label>
               <input
-                type="text"
-                name="firstName"
-                className={`name ${fNameError ? "error" : ""}`}
-                placeholder="First Name"
-                value={fName}
+                type="email"
+                name="email"
+                id="email"
+                placeholder=""
+                className={`email mb-4 ${emailError ? "error" : ""}`}
+                value={email}
                 onChange={(e) => {
-                  setFNameError(false);
-                  setFName(e.target.value);
-                }}
-              />
-              <input
-                type="text"
-                className={`name ${lNameError ? "error" : ""}`}
-                placeholder="Last Name"
-                value={lName}
-                name="lastName"
-                onChange={(e) => {
-                  setLNameError(false);
-                  setLName(e.target.value);
+                  setEmailError(false);
+                  setEmail(e.target.value);
                 }}
               />
             </div>
-            <input
-              type="email"
-              name="email"
-              id="email"
-              placeholder="Email Address"
-              className={`email mb-4 ${emailError ? "error" : ""}`}
-              value={email}
-              onChange={(e) => {
-                setEmailError(false);
-                setEmail(e.target.value);
-              }}
-            />
 
-            <div className="d-flex justify-content-between mb-4 w-100">
+            <p className="ft-label" id="where-label">Country and state or city</p>
+            <div className="d-flex justify-content-between mb-4 w-100" role="group" aria-labelledby="where-label">
               <Select
                 className={`name d-flex align-items-center justify-content-between ${
                   countryError ? "error" : ""
                 }`}
               >
                 <button
+                  type="button"
                   onClick={() => setShowCountries(!showCountries)}
-                  className="w-100 d-flex align-items-center justify-content-between"
+                  className="ft-plain w-100 d-flex align-items-center justify-content-between"
                   style={{
                     border: "none",
                     minWidth: "100%",
@@ -342,7 +335,8 @@ export default function StepOne() {
                     width={13}
                     height={8}
                     className="pt-0 ml-2"
-                   alt="" />
+                    alt=""
+                  />
                 </button>
 
                 {showCountries && (
@@ -406,7 +400,8 @@ export default function StepOne() {
                 }`}
               >
                 <button
-                  className="d-flex align-items-center justify-content-between"
+                  type="button"
+                  className="ft-plain d-flex align-items-center justify-content-between"
                   onClick={() => setShowStates(!showStates)}
                   style={{
                     border: "none",
@@ -434,7 +429,8 @@ export default function StepOne() {
                     width={13}
                     height={8}
                     className="pt-0 ml-2"
-                   alt="" />
+                    alt=""
+                  />
                 </button>
 
                 {showStates && (
@@ -491,6 +487,8 @@ export default function StepOne() {
               </Select>
             </div>
 
+            <label className="ft-label" htmlFor="phone">Phone number</label>
+
             <div
               style={{ position: "relative", paddingRight: 0 }}
               className="w-100 d-flex align-items-center mb-4 name"
@@ -511,8 +509,9 @@ export default function StepOne() {
                 }}
               >
                 <button
+                  type="button"
                   onClick={() => setShowPhone(!showPhone)}
-                  className="d-flex align-items-center"
+                  className="ft-plain d-flex align-items-center"
                   style={{
                     border: "none",
                     minWidth: "100%",
@@ -543,7 +542,8 @@ export default function StepOne() {
                     width={13}
                     height={8}
                     className="pt-0 ml-2"
-                   alt="" />
+                    alt=""
+                  />
                 </button>
                 {showPhone && (
                   <div
@@ -620,21 +620,26 @@ export default function StepOne() {
                 }}
               />
             </div>
-            <input
-              type="password"
-              name="password"
-              id="password"
-              value={password}
-              onChange={(e) => {
-                setPasswordBorderError(false);
-                setPassword(e.target.value);
-              }}
-              className={`email ${passwordBorderError ? "error" : ""}`}
-              placeholder="Password"
-            />
+            <div className="ft-field">
+              <label className="ft-label" htmlFor="password">
+                Password
+              </label>
+              <input
+                type="password"
+                name="password"
+                id="password"
+                value={password}
+                onChange={(e) => {
+                  setPasswordBorderError(false);
+                  setPassword(e.target.value);
+                }}
+                className={`email ${passwordBorderError ? "error" : ""}`}
+                placeholder=""
+              />
+            </div>
             {password && password.length < 8 && (
               <p className="text-danger mb-1 mt-1" style={{ fontSize: 12 }}>
-                Password must be more than 8 characters
+                Use at least 8 characters
               </p>
             )}
             {password &&
@@ -643,26 +648,31 @@ export default function StepOne() {
                   className="text mb-0 mt-1 text-danger"
                   style={{ fontSize: 12 }}
                 >
-                  Password must be at least one special character
+                  Include at least one symbol, such as ! or #
                 </p>
               )}
-            <input
-              type="password"
-              name="confirmPassword"
-              id="password"
-              value={confirmPassword}
-              onChange={(e) => {
-                setConfirmPasswordBorderError(false);
-                setConfirmPassword(e.target.value);
-              }}
-              className={`email mb-1 mt-4 ${
-                confirmPasswordBorderError ? "error" : ""
-              }`}
-              placeholder="Confirm Password"
-            />
+            <div className="ft-field">
+              <label className="ft-label" htmlFor="f-confirm-password">
+                Confirm password
+              </label>
+              <input
+                type="password"
+                name="confirmPassword"
+                id="f-confirm-password"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPasswordBorderError(false);
+                  setConfirmPassword(e.target.value);
+                }}
+                className={`email mb-1 mt-4 ${
+                  confirmPasswordBorderError ? "error" : ""
+                }`}
+                placeholder=""
+              />
+            </div>
             {confirmPassWordError && (
               <p className="text-danger" style={{ fontSize: 12 }}>
-                Password Do not match
+                The passwords don’t match
               </p>
             )}
             <div className="mt-4 d-flex w-100">
@@ -727,31 +737,19 @@ export default function StepOne() {
                   color={"white"}
                 />
               ) : (
-                <p className="mb-0 text-white">Next</p>
+                <p className="mb-0 text-white">Continue</p>
               )}
             </button>
           </article>
-          <div className="d-flex align-items-center justify-content-center mt-4 ">
-            <p className="mb-0 mr-3">Already have an account?</p>
-            <Link
-              href="/SignUp/SignIn"
-              passHref
-              className="mb-0"
-              style={{ color: "var(--color-primary)" }}>
-              
-                Sign In
-              
-            </Link>
-          </div>
-        </main>
-        <TermsModal
-          showModal={showModal}
-          onModalClose={() => setShowModal(false)}
-          setAgree={() => setAgree(true)}
-          sendEmail={sendEmail}
-          setSendEmail={() => setSendEmail(!sendEmail)}
-        />
-      </Wrapper>
+          <TermsModal
+            showModal={showModal}
+            onModalClose={() => setShowModal(false)}
+            setAgree={() => setAgree(true)}
+            sendEmail={sendEmail}
+            setSendEmail={() => setSendEmail(!sendEmail)}
+          />
+        </Wrapper>
+      </AuthShell>
     </Layout>
   );
 }
@@ -809,217 +807,75 @@ const Select = styled.div`
 `;
 
 const Wrapper = styled.div`
-  min-height: 100vh;
-  background: #f9f9f9;
-  .header {
-    height: 70px;
+  /* Fields: same look as the rest of the auth pages (.ft-input). */
+  .name,
+  .email {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+    color: var(--color-text-heading);
+    background: var(--color-surface);
+    border: 1px solid #cbd2e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    &:focus,
+    &:focus-within {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-focus-ring);
+    }
   }
-  main {
-    padding: 50px 0;
-
-    @media screen and (max-width: 767px) {
-      padding: 125px 15px 50px 15px;
+  textarea.email {
+    height: auto;
+    min-height: 110px;
+    padding: 12px 14px;
+  }
+  /* Two pickers side by side (country / state, code / phone). */
+  .d-flex > .name {
+    width: calc(50% - 6px);
+  }
+  .ft-field.ft-half {
+    width: calc(50% - 6px);
+  }
+  .ft-half .name {
+    width: 100%;
+  }
+  aside {
+    width: calc(50% - 6px);
+  }
+  @media (max-width: 480px) {
+    .d-flex.justify-content-between {
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    article {
-      box-shadow: -2px 4px 48px rgba(50, 50, 71, 0.05),
-        2px 10px 24px rgba(50, 50, 71, 0.05);
-      border-radius: 4px;
-      width: 662px;
-      @media screen and (max-width: 767px) {
-        width: 100%;
-        max-width: 500px;
-        padding: 39px 15px;
-      }
-      padding: 39px 121px;
-      background-color: white;
-
-      .error {
-        border: 0.5px solid red !important;
-        
-      }
-      .name {
-        width: 46%;
-        height: 50px;
-        padding: 13px 20px;
-        border: 0.5px solid #c4c4c4;
-        box-sizing: border-box;
-        border-radius: 4px;
-        &::placeholder {
-          
-          font-style: normal;
-          font-weight: 300;
-          font-size: 14px;
-          line-height: 24px;
-          /* identical to box height, or 171% */
-
-          opacity: 0.9;
-        }
-      }
-      .email {
-        width: 100%;
-        height: 50px;
-        padding: 13px 20px;
-        border: 0.5px solid #c4c4c4;
-        box-sizing: border-box;
-        border-radius: 4px;
-        &::placeholder {
-          
-          font-style: normal;
-          font-weight: 300;
-          font-size: 14px;
-          line-height: 24px;
-          /* identical to box height, or 171% */
-
-          opacity: 0.9;
-        }
-      }
-      select {
-        
-        font-style: normal;
-        font-weight: 400;
-        font-size: 14px;
-        line-height: 24px;
-        /* identical to box height, or 171% */
-
-        opacity: 0.9;
-      }
-      button {
-        background: var(--color-primary);
-        box-shadow: 0px 2px 4px rgba(50, 50, 71, 0.06),
-          0px 2px 2px rgba(50, 50, 71, 0.06);
-        border-radius: 4px;
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        padding: 15px 30px;
-      }
-
-      
-      input[type='radio'], input[type='checkbox'] {
-        --active: #275EFE;
-        --active-inner: #fff;
-        --focus: 2px var(--color-primary);
-        --border: #BBC1E1;
-        --border-hover: #275EFE;
-        --background: #fff;
-        --disabled: #F6F8FF;
-        --disabled-inner: #E1E6F9;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        height: 21px;
-        outline: none;
-        display: inline-block;
-        vertical-align: top;
-        position: relative;
-        margin: 0;
-        cursor: pointer;
-        border: 1px solid var(--bc, var(--border));
-        background: white;
-        transition: background .3s, border-color .3s, box-shadow .2s;
-        &:after {
-          content: '';
-          display: block;
-          left: 0;
-          top: 0;
-          position: absolute;
-          transition: transform var(--d-t, .3s) var(--d-t-e, ease), opacity var(--d-o, .2s);
-        }
-        &:checked {
-          --b: white;
-          --bc: white;
-          --d-o: .3s;
-          --d-t: .6s;
-          --d-t-e: cubic-bezier(.2, .85, .32, 1.2);
-          box-shadow: 0 0 0 var(--focus);
-        }
-        &:disabled {
-          --b: var(--disabled);
-          cursor: not-allowed;
-          opacity: .9;
-          &:checked {
-            --b: var(--disabled-inner);
-            --bc: var(--border);
-          }
-          & + label {
-            cursor: not-allowed;
-          }
-        }
-        &:hover {
-          &:not(:checked) {
-            &:not(:disabled) {
-              --bc: var(--border-hover);
-            }
-          }
-        }
-        &:focus {
-          box-shadow: 0 0 0 var(--focus);
-        }
-        &:not(.switch) {
-          min-width: 21px;
-          &:after {
-            opacity: var(--o, 0);
-          }
-          &:checked {
-            --o: 1;
-          }
-        }
-        & + label {
-          font-size: 14px;
-          
-            font-style: normal;
-            font-weight: 300;
-            font-size: 16px;
-            line-height: 24px;
-            /* or 150% */
-
-            color: #514949;
-
-            opacity: 0.9;
-        
-          display: inline-block;
-          vertical-align: top;
-          cursor: pointer;
-          margin-left: 15px;
-          margin-top: -2px
-        }
-      }
-      
-      input[type='radio']{
-        border-radius: 50%;
-        
-        &:after {
-          width: 19px;
-          height: 19px;
-          border-radius: 50%;
-          background: var(--color-primary);
-          opacity: 0;
-          transform: scale(var(--s, .7));
-        }
-        &:checked {
-          --s: .5;
-          background: var(--color-primary);
-          border: 3px solid white
-        }
-      }
-
-      input[type='checkbox'] {
-        border-radius: 2px;
-        &:after {
-          width: 19px;
-          height: 19px;
-          border-radius: 2px;
-          background: var(--color-primary);
-          opacity: 0;
-          transform: scale(var(--s, .7));
-        }
-        &:checked {
-          --s: .5;
-          background: var(--color-primary);
-          border: 3px solid white
-        }
-      }
+    .d-flex > .name,
+    .ft-field.ft-half,
+    aside {
+      width: 100%;
     }
-    }
+  }
+  .error {
+    border-color: #b42318 !important;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 3px 10px 0 0;
+    flex: none;
+    accent-color: var(--color-primary);
+  }
+  label.d-inline,
+  label[for="terms"] {
+    font-size: 15px;
+    color: var(--color-text-body);
+  }
+  article > button.btn,
+  .btn.mt-5 {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 24px !important;
+    border-radius: 8px;
   }
 `;

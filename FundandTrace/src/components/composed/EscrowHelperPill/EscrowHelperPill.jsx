@@ -25,7 +25,20 @@ const faqs = [
 ];
 
 // Pages that already explain escrow next to their own sticky actions.
-const HIDDEN_ON = [/^\/campaign\/\[id\]/, /^\/donate\//, /^\/donated\//, /^\/admin/, /^\/dashboard/, /^\/StartACampaign/];
+// Sign-in, sign-up and other task pages don't need it either.
+const HIDDEN_ON = [
+  /^\/campaign\/\[id\]/,
+  /^\/donate\//,
+  /^\/donated\//,
+  /^\/admin/,
+  /^\/dashboard/,
+  /^\/StartACampaign/,
+  /^\/SignUp/,
+  /^\/ForgotPassword/,
+  /^\/verification/,
+  /^\/unsubscribe/,
+  /^\/capture/,
+];
 
 export default function EscrowHelperPill() {
   const [open, setOpen] = useState(false);
@@ -45,7 +58,7 @@ export default function EscrowHelperPill() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={styles.floatingPill} aria-haspopup="dialog">
+      <button type="button" onClick={() => setOpen(true)} className={`ft-plain ${styles.floatingPill}`} aria-haspopup="dialog">
         <span className={styles.shieldIcon} aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
         </span>

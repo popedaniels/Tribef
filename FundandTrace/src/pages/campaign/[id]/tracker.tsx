@@ -220,11 +220,7 @@ export default function CampaignTrackerPage({
           )}
 
           <header className={styles.header}>
-            <img
-              src={campaign?.basicInformation?.campaignImage || "/images/stories/water_story.jpg"}
-              alt=""
-              className={styles.thumb}
-            />
+            {campaign?.basicInformation?.campaignImage && <img src={campaign.basicInformation.campaignImage} alt="" className={styles.thumb} />}
             <div>
               <span className="ft-eyebrow">Money tracker</span>
               <h1>{title}</h1>

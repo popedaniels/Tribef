@@ -2,7 +2,6 @@ import Link from "next/link";
 import React, { useEffect, useCallback } from "react";
 import styled from "styled-components";
 import { useState } from "react";
-import Navbar from "../../components/Navbar/Navbar";
 import { useSelector } from "react-redux";
 import { selectAuthStateState } from "../../../store/slices/authSlice";
 import { useRouter } from "next/router";
@@ -11,6 +10,7 @@ import { toast } from "../../../store/slices/ToastSlice";
 import axios from "axios";
 import TermsModal from "../../components/composed/Modal/DefaultModal/TermsModal";
 import Layout from "../../components/Layout";
+import AuthShell from "../../components/auth/AuthShell";
 import { uploadImage } from "../../components/helperFunctions/helperFunctions";
 import { useAppDispatch } from "./../../../store/hooks";
 import {
@@ -118,7 +118,7 @@ export default function StepOne() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<UploadedFileInfo | null>(
-    null
+    null,
   );
 
   const checkForEmptyFields = () => {
@@ -175,14 +175,14 @@ export default function StepOne() {
           try {
             const charityCheck = await axios.get(
               `${getApiBaseUrl()}/api/charities/charity/checkCharity/${encodeURIComponent(
-                charity.registrationNumber.trim()
-              )}?country=${registryCountry}`
+                charity.registrationNumber.trim(),
+              )}?country=${registryCountry}`,
             );
 
             if (charityCheck.data) {
               const res = await axios.post(
                 getApiBaseUrl() + "/api/auth/signup/charity",
-                data
+                data,
               );
 
               res && setSigningUp(false);
@@ -219,7 +219,9 @@ export default function StepOne() {
       setStates(data);
       setAllStates(data);
     } catch (err) {
-      dispatch(toast(true, "Unable to load states. Please try again.", "error"));
+      dispatch(
+        toast(true, "Unable to load states. Please try again.", "error"),
+      );
     }
   }, [country, dispatch]);
 
@@ -243,7 +245,9 @@ export default function StepOne() {
       setPhones(data);
       setCountries(data);
     } catch (error) {
-      dispatch(toast(true, "Unable to load countries. Please try again.", "error"));
+      dispatch(
+        toast(true, "Unable to load countries. Please try again.", "error"),
+      );
     }
   }, [dispatch]);
 
@@ -255,8 +259,8 @@ export default function StepOne() {
   const handlePhoneSearch = useCallback(() => {
     setPhones(
       allCountries?.filter((phone) =>
-        phone?.name?.toLowerCase().includes(selectedPhone?.toLowerCase())
-      )
+        phone?.name?.toLowerCase().includes(selectedPhone?.toLowerCase()),
+      ),
     );
   }, [allCountries, selectedPhone]);
 
@@ -267,8 +271,8 @@ export default function StepOne() {
   const handleCountrySearch = useCallback(() => {
     setCountries(
       allCountries?.filter((country) =>
-        country?.name?.toLowerCase().includes(selectedCountry?.toLowerCase())
-      )
+        country?.name?.toLowerCase().includes(selectedCountry?.toLowerCase()),
+      ),
     );
   }, [allCountries, selectedCountry]);
 
@@ -279,8 +283,8 @@ export default function StepOne() {
   const handleStateSearch = useCallback(() => {
     setStates(
       allStates?.filter((State) =>
-        State?.name?.toLowerCase().includes(selectedState?.toLowerCase())
-      )
+        State?.name?.toLowerCase().includes(selectedState?.toLowerCase()),
+      ),
     );
   }, [allStates, selectedState]);
 
@@ -308,7 +312,9 @@ export default function StepOne() {
       res && setCharityError({ ...charityError, logo: false });
     } catch (error) {
       setLoading(false);
-      dispatch(toast(true, "Unable to upload the logo. Please try again.", "error"));
+      dispatch(
+        toast(true, "Unable to upload the logo. Please try again.", "error"),
+      );
     }
   };
 
@@ -317,78 +323,74 @@ export default function StepOne() {
       title="Fund&Trace | Sign Up"
       description="Sign Up to Fund&Trace, The leading fundraising platform"
     >
-      <Wrapper>
-        <div className="w-100 bg-white">
-          <header className="header d-md-flex justify-content-between align-items-center custom-container d-none">
-            <Link href="/" passHref>
-
-              <img
-                src="/images/logo.png"
-                alt="fundandtraceLogo"
-                width={78}
-                height={55}
-              />
-
-            </Link>
-            <div className="d-flex align-items-center">
-              <p className="mb-0 mr-3">Already have an account?</p>
-              <Link
-                href="/SignUp/SignIn"
-                passHref
-                className="mb-0"
-                style={{ color: "var(--color-primary)" }}>
-                
-                  Sign in
-                
-              </Link>
-            </div>
-          </header>
-          <div className="d-block d-md-none">
-            <Navbar />
-          </div>
-        </div>
-        <main className="custom-container">
+      <AuthShell
+        switchText="Already have an account?"
+        switchHref="/SignUp/SignIn"
+        switchLabel="Sign in"
+      >
+        <Wrapper className="ft-auth">
           {error && (
             <div className="error text-center">
               <p className="my-4 text-danger">{error}</p>
             </div>
           )}
           <article className="d-flex flex-column  mx-auto">
-            <p className="mb-4 text-blue text-center">SIGN UP</p>
-            <h2 className="text-heading mb-4 text-center">Let’s go!</h2>
+            <h1>Register your charity</h1>
+            <p className="ft-auth-lead">
+              We’ll check your registration before your first campaign goes
+              live.
+            </p>
             <section className="d-flex flex-column flex-md-row justify-content-between">
               <aside className="mb-4 mb-md-0">
-                <h4 className="text-heading-medium">Legal Info</h4>
+                <h4 className="text-heading-medium">About the charity</h4>
                 <div className="d-flex justify-content-between mb-4">
-                  <input
-                    type="text"
-                    name="CharityName"
-                    className={`name ${
-                      charityError?.charityName ? "error" : ""
-                    }`}
-                    placeholder="Charity Name"
-                    value={charity?.charityName}
-                    onChange={(e) => {
-                      setCharityError({ ...charityError, charityName: false });
-                      setCharity({ ...charity, charityName: e.target.value });
-                    }}
-                  />
-                  <input
-                    type="text"
-                    className={`name ${
-                      charityError?.alsoKnownAs ? "error" : ""
-                    }`}
-                    placeholder="Also Known As"
-                    value={charity?.alsoKnownAs}
-                    name="AlsoKnownAs"
-                    onChange={(e) => {
-                      setCharityError({ ...charityError, alsoKnownAs: false });
-                      setCharity({ ...charity, alsoKnownAs: e.target.value });
-                    }}
-                  />
+                  <div className="ft-field ft-half">
+                    <label className="ft-label" htmlFor="f-charity-name">
+                      Charity name
+                    </label>
+                    <input
+                      id="f-charity-name"
+                      type="text"
+                      name="CharityName"
+                      className={`name ${
+                        charityError?.charityName ? "error" : ""
+                      }`}
+                      placeholder=""
+                      value={charity?.charityName}
+                      onChange={(e) => {
+                        setCharityError({
+                          ...charityError,
+                          charityName: false,
+                        });
+                        setCharity({ ...charity, charityName: e.target.value });
+                      }}
+                    />
+                  </div>
+                  <div className="ft-field ft-half">
+                    <label className="ft-label" htmlFor="f-also-known-as">
+                      Also known as (optional)
+                    </label>
+                    <input
+                      id="f-also-known-as"
+                      type="text"
+                      className={`name ${
+                        charityError?.alsoKnownAs ? "error" : ""
+                      }`}
+                      placeholder=""
+                      value={charity?.alsoKnownAs}
+                      name="AlsoKnownAs"
+                      onChange={(e) => {
+                        setCharityError({
+                          ...charityError,
+                          alsoKnownAs: false,
+                        });
+                        setCharity({ ...charity, alsoKnownAs: e.target.value });
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <label htmlFor="registryCountry" className="sr-only">
+                <label htmlFor="registryCountry" className="ft-label">
                   Country of registration
                 </label>
                 <select
@@ -397,80 +399,116 @@ export default function StepOne() {
                   value={registryCountry}
                   onChange={(e) => setRegistryCountry(e.target.value)}
                 >
-                  <option value="GB">Registered in England &amp; Wales (charity number)</option>
-                  <option value="US">Registered in the United States (EIN)</option>
-                  <option value="NG">Registered in Nigeria (CAC number, reviewed by our team)</option>
-                  <option value="KE">Registered in Kenya (reviewed by our team)</option>
-                  <option value="GH">Registered in Ghana (reviewed by our team)</option>
-                  <option value="OTHER">Registered elsewhere (reviewed by our team)</option>
+                  <option value="GB">
+                    Registered in England &amp; Wales (charity number)
+                  </option>
+                  <option value="US">
+                    Registered in the United States (EIN)
+                  </option>
+                  <option value="NG">
+                    Registered in Nigeria (CAC number, reviewed by our team)
+                  </option>
+                  <option value="KE">
+                    Registered in Kenya (reviewed by our team)
+                  </option>
+                  <option value="GH">
+                    Registered in Ghana (reviewed by our team)
+                  </option>
+                  <option value="OTHER">
+                    Registered elsewhere (reviewed by our team)
+                  </option>
                 </select>
-                <input
-                  type="text"
-                  name="registrationNumber"
-                  id="registrationNumber"
-                  placeholder="Registrtion Number"
-                  className={`email mb-4 ${
-                    charityError?.registrationNumber ? "error" : ""
-                  }`}
-                  value={charity?.registrationNumber}
-                  onChange={(e) => {
-                    setCharityError({
-                      ...charityError,
-                      registrationNumber: false,
-                    });
-                    setCharity({
-                      ...charity,
-                      registrationNumber: e.target.value,
-                    });
-                  }}
-                />
-                <h4 className="text-heading-medium">Responsible Person</h4>
-                <div className="d-flex justify-content-between mb-4">
+                <div className="ft-field">
+                  <label className="ft-label" htmlFor="registrationNumber">
+                    Registration number
+                  </label>
                   <input
                     type="text"
-                    name="firstName"
-                    className={`name ${fNameError ? "error" : ""}`}
-                    placeholder="First Name"
-                    value={fName}
+                    name="registrationNumber"
+                    id="registrationNumber"
+                    placeholder=""
+                    className={`email mb-4 ${
+                      charityError?.registrationNumber ? "error" : ""
+                    }`}
+                    value={charity?.registrationNumber}
                     onChange={(e) => {
-                      setFNameError(false);
-                      setFName(e.target.value);
-                    }}
-                  />
-                  <input
-                    type="text"
-                    className={`name ${lNameError ? "error" : ""}`}
-                    placeholder="Last Name"
-                    value={lName}
-                    name="lastName"
-                    onChange={(e) => {
-                      setLNameError(false);
-                      setLName(e.target.value);
+                      setCharityError({
+                        ...charityError,
+                        registrationNumber: false,
+                      });
+                      setCharity({
+                        ...charity,
+                        registrationNumber: e.target.value,
+                      });
                     }}
                   />
                 </div>
-                <input
-                  type="email"
-                  name="email"
-                  id="email"
-                  placeholder="Email Address"
-                  className={`email mb-4 ${emailError ? "error" : ""}`}
-                  value={email}
-                  onChange={(e) => {
-                    setEmailError(false);
-                    setEmail(e.target.value);
-                  }}
-                />
+                <h4 className="text-heading-medium">Person responsible for the account</h4>
+                <div className="d-flex justify-content-between mb-4">
+                  <div className="ft-field ft-half">
+                    <label className="ft-label" htmlFor="f-first-name">
+                      First name
+                    </label>
+                    <input
+                      id="f-first-name"
+                      type="text"
+                      name="firstName"
+                      className={`name ${fNameError ? "error" : ""}`}
+                      placeholder=""
+                      value={fName}
+                      onChange={(e) => {
+                        setFNameError(false);
+                        setFName(e.target.value);
+                      }}
+                    />
+                  </div>
+                  <div className="ft-field ft-half">
+                    <label className="ft-label" htmlFor="f-last-name">
+                      Last name
+                    </label>
+                    <input
+                      id="f-last-name"
+                      type="text"
+                      className={`name ${lNameError ? "error" : ""}`}
+                      placeholder=""
+                      value={lName}
+                      name="lastName"
+                      onChange={(e) => {
+                        setLNameError(false);
+                        setLName(e.target.value);
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="ft-field">
+                  <label className="ft-label" htmlFor="email">
+                    Email address
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    placeholder=""
+                    className={`email mb-4 ${emailError ? "error" : ""}`}
+                    value={email}
+                    onChange={(e) => {
+                      setEmailError(false);
+                      setEmail(e.target.value);
+                    }}
+                  />
+                </div>
 
-                <div className="d-flex justify-content-between mb-4 w-100">
+                <p className="ft-label" id="where-label">Country and state or city</p>
+            <div className="d-flex justify-content-between mb-4 w-100" role="group" aria-labelledby="where-label">
                   <Select
                     className={`name d-flex align-items-center justify-content-between ${
                       countryError ? "error" : ""
                     }`}
                   >
                     <button
+                      type="button"
                       onClick={() => setShowCountries(!showCountries)}
-                      className="w-100 d-flex align-items-center justify-content-between"
+                      className="ft-plain w-100 d-flex align-items-center justify-content-between"
                       style={{
                         border: "none",
                         minWidth: "100%",
@@ -562,7 +600,8 @@ export default function StepOne() {
                     }`}
                   >
                     <button
-                      className="d-flex align-items-center justify-content-between"
+                      type="button"
+                      className="ft-plain d-flex align-items-center justify-content-between"
                       onClick={() => setShowStates(!showStates)}
                       style={{
                         border: "none",
@@ -648,6 +687,8 @@ export default function StepOne() {
                   </Select>
                 </div>
 
+                <label className="ft-label" htmlFor="phone">Phone number</label>
+
                 <div
                   style={{ position: "relative", paddingRight: 0 }}
                   className="w-100 d-flex align-items-center mb-4 name"
@@ -668,8 +709,9 @@ export default function StepOne() {
                     }}
                   >
                     <button
+                      type="button"
                       onClick={() => setShowPhone(!showPhone)}
-                      className="d-flex align-items-center"
+                      className="ft-plain d-flex align-items-center"
                       style={{
                         border: "none",
                         minWidth: "100%",
@@ -778,21 +820,26 @@ export default function StepOne() {
                     }}
                   />
                 </div>
-                <input
-                  type="password"
-                  name="password"
-                  id="password"
-                  value={password}
-                  onChange={(e) => {
-                    setPasswordBorderError(false);
-                    setPassword(e.target.value);
-                  }}
-                  className={`email ${passwordBorderError ? "error" : ""}`}
-                  placeholder="Password"
-                />
+                <div className="ft-field">
+                  <label className="ft-label" htmlFor="password">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    value={password}
+                    onChange={(e) => {
+                      setPasswordBorderError(false);
+                      setPassword(e.target.value);
+                    }}
+                    className={`email ${passwordBorderError ? "error" : ""}`}
+                    placeholder=""
+                  />
+                </div>
                 {password && password.length < 8 && (
                   <p className="text-danger mb-1 mt-1" style={{ fontSize: 12 }}>
-                    Password must be more than 8 characters
+                    Use at least 8 characters
                   </p>
                 )}
                 {password &&
@@ -801,26 +848,31 @@ export default function StepOne() {
                       className="text mb-0 mt-1 text-danger"
                       style={{ fontSize: 12 }}
                     >
-                      Password must be at least one special character
+                      Include at least one symbol, such as ! or #
                     </p>
                   )}
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  id="password"
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPasswordBorderError(false);
-                    setConfirmPassword(e.target.value);
-                  }}
-                  className={`email mb-1 mt-4 ${
-                    confirmPasswordBorderError ? "error" : ""
-                  }`}
-                  placeholder="Confirm Password"
-                />
+                <div className="ft-field">
+                  <label className="ft-label" htmlFor="f-confirm-password">
+                    Confirm password
+                  </label>
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    id="f-confirm-password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPasswordBorderError(false);
+                      setConfirmPassword(e.target.value);
+                    }}
+                    className={`email mb-1 mt-4 ${
+                      confirmPasswordBorderError ? "error" : ""
+                    }`}
+                    placeholder=""
+                  />
+                </div>
                 {confirmPassWordError && (
                   <p className="text-danger " style={{ fontSize: 12 }}>
-                    Password Do not match
+                    The passwords don’t match
                   </p>
                 )}
               </aside>
@@ -828,53 +880,76 @@ export default function StepOne() {
                 <div>
                   <h4 className="text-heading-medium">General Info</h4>
                   <div className="d-flex justify-content-between mb-4">
-                    <input
-                      type="text"
-                      name="website"
-                      className={`name ${charityError?.website ? "error" : ""}`}
-                      placeholder="Website Address"
-                      value={charity?.website}
-                      onChange={(e) => {
-                        setCharityError({ ...charityError, website: false });
-                        setCharity({ ...charity, website: e.target.value });
-                      }}
-                    />
-                    <input
-                      type="text"
-                      className={`name ${
-                        charityError?.publicEmail ? "error" : ""
-                      }`}
-                      placeholder="Public Email Address"
-                      value={charity?.publicEmail}
-                      name="PublicEmail"
-                      onChange={(e) => {
-                        setCharityError({
-                          ...charityError,
-                          publicEmail: false,
-                        });
-                        setCharity({ ...charity, publicEmail: e.target.value });
-                      }}
-                    />
+                    <div className="ft-field ft-half">
+                      <label className="ft-label" htmlFor="f-website-address">
+                        Website
+                      </label>
+                      <input
+                        id="f-website-address"
+                        type="text"
+                        name="website"
+                        className={`name ${charityError?.website ? "error" : ""}`}
+                        placeholder=""
+                        value={charity?.website}
+                        onChange={(e) => {
+                          setCharityError({ ...charityError, website: false });
+                          setCharity({ ...charity, website: e.target.value });
+                        }}
+                      />
+                    </div>
+                    <div className="ft-field ft-half">
+                      <label
+                        className="ft-label"
+                        htmlFor="f-public-email-address"
+                      >
+                        Public email address
+                      </label>
+                      <input
+                        id="f-public-email-address"
+                        type="text"
+                        className={`name ${
+                          charityError?.publicEmail ? "error" : ""
+                        }`}
+                        placeholder=""
+                        value={charity?.publicEmail}
+                        name="PublicEmail"
+                        onChange={(e) => {
+                          setCharityError({
+                            ...charityError,
+                            publicEmail: false,
+                          });
+                          setCharity({
+                            ...charity,
+                            publicEmail: e.target.value,
+                          });
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="mb-4">
                   <h4 className="text-heading-medium">Public Info</h4>
-                  <textarea
-                    name="publicInfo"
-                    id="publicInfo"
-                    cols={30}
-                    rows={10}
-                    className={`email ${
-                      charityError?.publicInfo ? "error" : ""
-                    }`}
-                    placeholder="Public Info"
-                    value={charity?.publicInfo}
-                    style={{ height: 167 }}
-                    onChange={(e) => {
-                      setCharityError({ ...charityError, publicInfo: false });
-                      setCharity({ ...charity, publicInfo: e.target.value });
-                    }}
-                  ></textarea>
+                  <div className="ft-field">
+                    <label className="ft-label" htmlFor="publicInfo">
+                      About the charity
+                    </label>
+                    <textarea
+                      name="publicInfo"
+                      id="publicInfo"
+                      cols={30}
+                      rows={10}
+                      className={`email ${
+                        charityError?.publicInfo ? "error" : ""
+                      }`}
+                      placeholder=""
+                      value={charity?.publicInfo}
+                      style={{ height: 167 }}
+                      onChange={(e) => {
+                        setCharityError({ ...charityError, publicInfo: false });
+                        setCharity({ ...charity, publicInfo: e.target.value });
+                      }}
+                    ></textarea>
+                  </div>
                 </div>
                 <div className="mb-4">
                   <h4 className="text-heading-medium">Logo</h4>
@@ -950,7 +1025,7 @@ export default function StepOne() {
                                 ...charity,
                                 sector: charity?.sector?.filter(
                                   (selectedCategory) =>
-                                    selectedCategory != category
+                                    selectedCategory != category,
                                 ),
                               });
                             } else {
@@ -1031,31 +1106,19 @@ export default function StepOne() {
                   color={"white"}
                 />
               ) : (
-                <p className="mb-0 text-white">Next</p>
+                <p className="mb-0 text-white">Continue</p>
               )}
             </button>
           </article>
-          <div className="d-flex align-items-center justify-content-center mt-4 ">
-            <p className="mb-0 mr-3">Already have an account?</p>
-            <Link
-              href="/SignUp/SignIn"
-              passHref
-              className="mb-0"
-              style={{ color: "var(--color-primary)" }}>
-              
-                Sign In
-              
-            </Link>
-          </div>
-        </main>
-        <TermsModal
-          showModal={showModal}
-          onModalClose={() => setShowModal(false)}
-          setAgree={() => setAgree(true)}
-          sendEmail={sendEmail}
-          setSendEmail={() => setSendEmail(!sendEmail)}
-        />
-      </Wrapper>
+          <TermsModal
+            showModal={showModal}
+            onModalClose={() => setShowModal(false)}
+            setAgree={() => setAgree(true)}
+            sendEmail={sendEmail}
+            setSendEmail={() => setSendEmail(!sendEmail)}
+          />
+        </Wrapper>
+      </AuthShell>
     </Layout>
   );
 }
@@ -1113,226 +1176,75 @@ const Select = styled.div`
 `;
 
 const Wrapper = styled.div`
-  h4{
-    font-style: normal;
-    font-weight: normal;
+  /* Fields: same look as the rest of the auth pages (.ft-input). */
+  .name,
+  .email {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
     font-size: 16px;
-    line-height: 24px;
-    color: #514949;
-  }
-  min-height: 100vh;
-  background: #f9f9f9;
-  .header {
-    height: 70px;
-  }
-  main {
-    padding-top: 50px;
-    padding-bottom: 50px;
-
-    @media screen and (max-width: 767px) {
-      padding: 125px 15px 50px 15px;
+    color: var(--color-text-heading);
+    background: var(--color-surface);
+    border: 1px solid #cbd2e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    &:focus,
+    &:focus-within {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-focus-ring);
     }
-    article {
-      box-shadow: -2px 4px 48px rgba(50, 50, 71, 0.05),
-        2px 10px 24px rgba(50, 50, 71, 0.05);
-      border-radius: 4px;
+  }
+  textarea.email {
+    height: auto;
+    min-height: 110px;
+    padding: 12px 14px;
+  }
+  /* Two pickers side by side (country / state, code / phone). */
+  .d-flex > .name {
+    width: calc(50% - 6px);
+  }
+  .ft-field.ft-half {
+    width: calc(50% - 6px);
+  }
+  .ft-half .name {
+    width: 100%;
+  }
+  aside {
+    width: calc(50% - 6px);
+  }
+  @media (max-width: 480px) {
+    .d-flex.justify-content-between {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .d-flex > .name,
+    .ft-field.ft-half,
+    aside {
       width: 100%;
-      max-width: 1238px;
-      @media screen and (max-width: 767px) {
-        width: 100%;
-        max-width: 500px;
-        padding: 39px 15px;
-      }
-      @media screen and (min-width: 768px) and (max-width: 1023px) {
-        padding: 39px 25px;
-      }
-      @media screen and (min-width: 1024px) and (max-width: 1199px) {
-        padding: 39px 50px;
-      }
-      padding: 39px 121px;
-      background-color: white;
-      aside {
-        width: 46%;
-        @media screen and (max-width: 767px) {
-          width: 100%
-        }
-      }
-      .error {
-        border: 0.5px solid red !important;
-        
-      }
-      .name {
-        width: 46%;
-        height: 50px;
-        padding: 13px 20px;
-        border: 0.5px solid #c4c4c4;
-        box-sizing: border-box;
-        border-radius: 4px;
-        &::placeholder {
-          
-          font-style: normal;
-          font-weight: 300;
-          font-size: 14px;
-          line-height: 24px;
-          /* identical to box height, or 171% */
-
-          opacity: 0.9;
-        }
-        // &:focus{
-        //   outline: 1px solid black
-        // }
-      }
-      .email {
-        width: 100%;
-        height: 50px;
-        padding: 13px 20px;
-        border: 0.5px solid #c4c4c4;
-        box-sizing: border-box;
-        border-radius: 4px;
-        &::placeholder {
-          
-          font-style: normal;
-          font-weight: 300;
-          font-size: 14px;
-          line-height: 24px;
-          /* identical to box height, or 171% */
-
-          opacity: 0.9;
-        }
-        // &:focus{
-        //  outline: 1px solid black
-        // }
-      }
-      select {
-        
-        font-style: normal;
-        font-weight: 400;
-        font-size: 14px;
-        line-height: 24px;
-        /* identical to box height, or 171% */
-
-        opacity: 0.9;
-      }
-      button {
-        background: var(--color-primary);
-        box-shadow: 0px 2px 4px rgba(50, 50, 71, 0.06),
-          0px 2px 2px rgba(50, 50, 71, 0.06);
-        border-radius: 4px;
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        padding: 15px 30px;
-      }
-
-      
-      input[type='radio'] {
-        --active: #275EFE;
-        --active-inner: #fff;
-        --focus: 2px var(--color-primary);
-        --border: #BBC1E1;
-        --border-hover: #275EFE;
-        --background: #fff;
-        --disabled: #F6F8FF;
-        --disabled-inner: #E1E6F9;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        height: 21px;
-        outline: none;
-        display: inline-block;
-        vertical-align: top;
-        position: relative;
-        margin: 0;
-        cursor: pointer;
-        border: 1px solid var(--bc, var(--border));
-        background: white;
-        transition: background .3s, border-color .3s, box-shadow .2s;
-        &:after {
-          content: '';
-          display: block;
-          left: 0;
-          top: 0;
-          position: absolute;
-          transition: transform var(--d-t, .3s) var(--d-t-e, ease), opacity var(--d-o, .2s);
-        }
-        &:checked {
-          --b: white;
-          --bc: white;
-          --d-o: .3s;
-          --d-t: .6s;
-          --d-t-e: cubic-bezier(.2, .85, .32, 1.2);
-          box-shadow: 0 0 0 var(--focus);
-        }
-        &:disabled {
-          --b: var(--disabled);
-          cursor: not-allowed;
-          opacity: .9;
-          &:checked {
-            --b: var(--disabled-inner);
-            --bc: var(--border);
-          }
-          & + label {
-            cursor: not-allowed;
-          }
-        }
-        &:hover {
-          &:not(:checked) {
-            &:not(:disabled) {
-              --bc: var(--border-hover);
-            }
-          }
-        }
-        &:focus {
-          box-shadow: 0 0 0 var(--focus);
-        }
-        &:not(.switch) {
-          min-width: 21px;
-          &:after {
-            opacity: var(--o, 0);
-          }
-          &:checked {
-            --o: 1;
-          }
-        }
-        & + label {
-          font-size: 14px;
-          
-            font-style: normal;
-            font-weight: 300;
-            font-size: 16px;
-            line-height: 24px;
-            /* or 150% */
-
-            color: #514949;
-
-            opacity: 0.9;
-        
-          display: inline-block;
-          vertical-align: top;
-          cursor: pointer;
-          margin-left: 15px;
-          margin-top: -2px
-        }
-      }
-      
-      input[type='radio'] {
-        border-radius: 50%;
-        
-        &:after {
-          width: 19px;
-          height: 19px;
-          border-radius: 50%;
-          background: var(--color-primary);
-          opacity: 0;
-          transform: scale(var(--s, .7));
-        }
-        &:checked {
-          --s: .5;
-          background: var(--color-primary);
-          border: 3px solid white
-        }
-      }
     }
-    }
+  }
+  .error {
+    border-color: #b42318 !important;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 3px 10px 0 0;
+    flex: none;
+    accent-color: var(--color-primary);
+  }
+  label.d-inline,
+  label[for="terms"] {
+    font-size: 15px;
+    color: var(--color-text-body);
+  }
+  article > button.btn,
+  .btn.mt-5 {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 24px !important;
+    border-radius: 8px;
   }
 `;

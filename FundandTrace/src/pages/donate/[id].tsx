@@ -80,7 +80,6 @@ const MOMO_LABEL: Record<string, { id: "mpesa" | "mobilemoney"; label: string }>
   TZS: { id: "mobilemoney", label: "Mobile money" },
   ZMW: { id: "mobilemoney", label: "Mobile money" },
 };
-const FALLBACK_IMAGE = "/images/stories/water_story.jpg";
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
 type Field = "amount" | "firstName" | "lastName" | "email" | "country" | "terms" | "gaHouse" | "gaPostcode";
@@ -404,7 +403,9 @@ export default function DonatePage({ campaign, campaignId }: DonatePageProps) {
           <div className={styles.layout}>
             <form className={styles.form} onSubmit={submit} noValidate aria-labelledby="donate-title">
               <header className={styles.header}>
-                <img src={cdnImage(campaign.basicInformation?.campaignImage || FALLBACK_IMAGE, 160)} alt="" className={styles.mobileThumb} width={80} height={80} decoding="async" />
+                {campaign.basicInformation?.campaignImage && (
+                  <img src={cdnImage(campaign.basicInformation.campaignImage, 160)} alt="" className={styles.mobileThumb} width={80} height={80} decoding="async" />
+                )}
                 <div>
                   <span className="ft-eyebrow">{t("donate.eyebrow")}</span>
                   <h1 id="donate-title">{title}</h1>
@@ -457,11 +458,11 @@ export default function DonatePage({ campaign, campaignId }: DonatePageProps) {
                   {show("amount") || (approx ? t("donate.approx", { approx, date: rateDate, currency }) : t("donate.takenIn", { currency }))}
                 </p>
                 {monthlyAvailable && (
-                  <label className={styles.label} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontWeight: 500, marginTop: 8 }}>
-                    <input type="checkbox" checked={monthlyChosen} onChange={() => setMonthlyChosen(!monthlyChosen)} style={{ marginTop: 4 }} />
+                  <label className={styles.check}>
+                    <input type="checkbox" checked={monthlyChosen} onChange={() => setMonthlyChosen(!monthlyChosen)} />
                     <span>
-                      Make this a monthly gift
-                      <span className="ft-muted" style={{ display: "block", fontWeight: 400, fontSize: 13 }}>
+                      <strong style={{ fontWeight: 600 }}>Make this a monthly gift</strong>
+                      <span className="ft-muted" style={{ display: "block", fontSize: 13, marginTop: 2 }}>
                         Charged on the same day each month{rail === "paystack" ? ", including the card fee" : ""}. Cancel any time from your dashboard.
                       </span>
                     </span>
@@ -702,7 +703,7 @@ export default function DonatePage({ campaign, campaignId }: DonatePageProps) {
 
             <aside className={styles.aside} aria-label="Campaign you're supporting">
               <div className={styles.campaignCard}>
-                <img src={cdnImage(campaign.basicInformation?.campaignImage || FALLBACK_IMAGE, 720)} alt="" loading="lazy" decoding="async" />
+                {campaign.basicInformation?.campaignImage && <img src={cdnImage(campaign.basicInformation.campaignImage, 720)} alt="" loading="lazy" decoding="async" />}
                 <div className={styles.campaignBody}>
                   <h2>{title}</h2>
                   {campaign.organizer && <p className="ft-muted">Organised by {campaign.organizer}</p>}

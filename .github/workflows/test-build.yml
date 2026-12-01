@@ -74,5 +74,9 @@ jobs:
       # Mobile performance budget (FT-033): fails the build if pages get
       # heavier, shift on load, or drop below the score floor. Pages are
       # rendered without the API, so this checks the shell, fonts, CSS and JS.
+      # @lhci/cli is a pinned devDependency: installing it with `npx --yes`
+      # resolved its dependencies fresh on every run, so a just-published
+      # transitive release (Sentry 11.22.0, not yet on every npm mirror)
+      # failed the build with ETARGET.
       - name: Lighthouse budget (mobile)
-        run: npx --yes @lhci/cli@0.16.x autorun --config=./lighthouserc.json
+        run: npx lhci autorun --config=./lighthouserc.json

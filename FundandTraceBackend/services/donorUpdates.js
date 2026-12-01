@@ -97,15 +97,14 @@ function render(type, { campaign, request, email }) {
       : "You can see the receipt and every payout on the campaign tracker.";
   const one = unsubscribeUrl(email, String(campaign._id));
   const all = unsubscribeUrl(email, "all");
-  const html = `<!doctype html><html><body style="font-family:Helvetica,Arial,sans-serif;color:#0f172a;max-width:560px;margin:0 auto;padding:24px">
-<p style="font-size:16px;line-height:1.5">${lead}</p>
-${purpose ? `<p style="font-size:15px;line-height:1.5;color:#334155"><strong>What it's for:</strong> ${esc(purpose)}</p>` : ""}
-<p style="font-size:15px;line-height:1.5;color:#334155">${esc(next)}</p>
-<p><a href="${esc(link)}" style="display:inline-block;background:#0f766e;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600">See where the money went</a></p>
-<p style="font-size:12px;color:#64748b;margin-top:32px">You're getting this because you donated to this campaign on Fund&amp;Trace.
-<a href="${esc(one)}" style="color:#64748b">Stop updates for this campaign</a> · <a href="${esc(all)}" style="color:#64748b">Stop all campaign updates</a></p>
-</body></html>`;
-  const text = `${lead.replace(/<[^>]+>/g, "")}\n${purpose ? `What it's for: ${purpose}\n` : ""}${next}\n\nSee where the money went: ${link}\n\nStop updates for this campaign: ${one}\nStop all campaign updates: ${all}\n`;
+  const { renderEmail } = require("./emailLayout");
+  const { html, text } = renderEmail({
+    preheader: type === "payout" ? `${amount} was paid out${payee ? ` to ${payee}` : ""}.` : "Proof of spending has been added.",
+    heading: type === "payout" ? "Your donation is at work" : "Receipt added",
+    paragraphs: [lead, purpose ? `<strong>What it's for:</strong> ${esc(purpose)}` : "", esc(next)].filter(Boolean),
+    cta: { label: "See where the money went", href: link },
+    footerNote: `You're getting this because you donated to this campaign. <a href="${esc(one)}" style="color:#64748b">Stop updates for this campaign</a> · <a href="${esc(all)}" style="color:#64748b">Stop all campaign updates</a>`,
+  });
   return {
     subject,
     html,

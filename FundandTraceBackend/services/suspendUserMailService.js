@@ -1,55 +1,34 @@
-const { footer } = require("./footer");
-const { header } = require("./header");
 const { createTransporter } = require("./mailing");
+const { renderEmail, esc, escMultiline, money, site } = require("./emailLayout");
 const logger = require("../utility/logger");
 
-exports.suspendUserMailService = async (profile, message) => {
-  const sendEmail = async (emailOptions) => {
-    let emailTransporter = await createTransporter();
-    await emailTransporter.sendMail(emailOptions);
-  };
-
-  let mailOptions = {
-    from: "fundandtrace@gmail.com",
-    to: profile.email,
-    subject: "Fund&Trace Support",
-    html: `<html>
-    <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-  <title>
-  </title>
-  <!--[if !mso]><!-- -->
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <!--<![endif]-->
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-
-<body style="background-color: #fafafa">
-<div style="max-width:600px; width: 600px; margin: 0 auto">
-${header()}
-<br />
-<div style="padding: 20px; font-size: 18px">
-Hi, ${profile.firstName} ${profile.lastName}. <br />
-    Your account has been suspended after finding out somethings about it. <br/>
-    ${message && `Below are some of the reasons  <br/>`}
-    ${message && message}
-    
-</div>
-    ${footer()}
-</div>
-
-</body>
-
-</html>`,
-  };
-
+async function send(to, subject, body, okMsg, failMsg) {
+  const { html, text } = renderEmail(body);
   try {
-    await sendEmail(mailOptions);
-    logger.info("Suspend user mail sent");
+    const transporter = await createTransporter();
+    await transporter.sendMail({ from: process.env.EMAIL_FROM || "fundandtrace@gmail.com", to, subject, html, text });
+    logger.info(okMsg);
   } catch (err) {
-    logger.error({ err }, "Suspend user mail failed");
+    logger.error({ err }, failMsg);
     throw err;
   }
+}
+
+// User suspended.
+exports.suspendUserMailService = async (profile, message) => {
+  await send(
+    profile.email,
+    "Your Fund&Trace account has been suspended",
+    {
+      heading: "Your Fund&Trace account has been suspended",
+      paragraphs: [
+        `Hi ${esc(`${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "there")},`,
+        `We've suspended your Fund&amp;Trace account.`,
+        message ? `<strong>Reason:</strong> ${escMultiline(message)}` : "",
+        "While it's suspended, it can't take donations or request payouts. Reply to this email if you think this is a mistake.",
+      ].filter(Boolean),
+    },
+    "User suspended mail sent",
+    "User suspended mail failed"
+  );
 };

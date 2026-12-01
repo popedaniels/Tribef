@@ -1,61 +1,34 @@
-const { footer } = require("./footer");
-const { header } = require("./header");
 const { createTransporter } = require("./mailing");
+const { renderEmail, esc, escMultiline, money, site } = require("./emailLayout");
 const logger = require("../utility/logger");
 
-exports.unsuspendCampaignMailService = async (
-  organizerEmail,
-  message,
-  organizerName,
-  campaignTitle
-) => {
-  const sendEmail = async (emailOptions) => {
-    let emailTransporter = await createTransporter();
-    await emailTransporter.sendMail(emailOptions);
-  };
-
-  let mailOptions = {
-    from: "fundandtrace@gmail.com",
-    to: organizerEmail,
-    subject: "Fund&Trace Support",
-    html: `<html>
-    <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-  <title>
-  </title>
-  <!--[if !mso]><!-- -->
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <!--<![endif]-->
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-
-<body style="background-color: #fafafa">
-<div style="max-width:600px; width: 600px; margin: 0 auto">
-${header()}
-<br />
-<div style="padding: 20px; font-size: 18px">
-  Hi, ${organizerName}. <br />
-  <br />
-    Your campaign "${campaignTitle}" has been unsuspended after finding out somethings about it.<br/>
-    ${message && `Below are some of the reasons <br/>`} 
-    ${message && message}
-  
-    </div>
-    ${footer()}
-</div>
-
-</body>
-
-</html>`,
-  };
-
+async function send(to, subject, body, okMsg, failMsg) {
+  const { html, text } = renderEmail(body);
   try {
-    await sendEmail(mailOptions);
-    logger.info("Unsuspend campaign mail sent");
+    const transporter = await createTransporter();
+    await transporter.sendMail({ from: process.env.EMAIL_FROM || "fundandtrace@gmail.com", to, subject, html, text });
+    logger.info(okMsg);
   } catch (err) {
-    logger.error({ err }, "Unsuspend campaign mail failed");
+    logger.error({ err }, failMsg);
     throw err;
   }
+}
+
+// Campaign reinstated.
+exports.unsuspendCampaignMailService = async (organizerEmail, message, organizerName, campaignTitle) => {
+  await send(
+    organizerEmail,
+    `Your campaign "${campaignTitle}" has been reinstated`,
+    {
+      heading: `Your campaign "${campaignTitle}" has been reinstated`,
+      paragraphs: [
+        `Hi ${esc(organizerName || "there")},`,
+        `We've lifted the suspension on your campaign <strong>${esc(campaignTitle)}</strong>.`,
+        message ? `<strong>Note:</strong> ${escMultiline(message)}` : "",
+        "Everything works as normal again.",
+      ].filter(Boolean),
+    },
+    "Campaign reinstated mail sent",
+    "Campaign reinstated mail failed"
+  );
 };

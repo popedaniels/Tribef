@@ -1,59 +1,36 @@
-const { footer } = require("./footer");
-const { header } = require("./header");
 const { createTransporter } = require("./mailing");
+const { renderEmail, esc, escMultiline, money, site } = require("./emailLayout");
 const logger = require("../utility/logger");
 
-exports.declinedFundingRequestMailService = async (user, request, reason) => {
-  const sendEmail = async (emailOptions) => {
-    let emailTransporter = await createTransporter();
-    await emailTransporter.sendMail(emailOptions);
-  };
-
-  let mailOptions = {
-    from: "fundandtrace@gmail.com",
-    to: user.email,
-    subject: "Funding Request Declined",
-    html: `<html>
-    <html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-  <title>
-  </title>
-  <!--[if !mso]><!-- -->
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <!--<![endif]-->
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-
-<body style="background-color: #fafafa">
-<div style="max-width:600px; width: 600px; margin: 0 auto">
-${header()}
-<br />
-  <div style="padding: 20px; font-size: 18px">
-      Hi, ${user.firstName}. <br />
-      Your funding request of ${request.amount} ${
-      request.currency
-    } was declined. <br />
-      ${reason ? `The reason is ${reason} <br />` : ""} 
-      You can find this by following this <a href=${
-        process.env.MAINURL
-      }/dashboard/${
-      request.campaignId
-    }/fundingRequest?tab=requests target="_blank">Link</a> 
-  </div>
-  ${footer()}
-</div>
-</body>
-
-</html>`,
-  };
-
+async function send(to, subject, body, okMsg, failMsg) {
+  const { html, text } = renderEmail(body);
   try {
-    await sendEmail(mailOptions);
-    logger.info("Declined funding request mail sent");
+    const transporter = await createTransporter();
+    await transporter.sendMail({ from: process.env.EMAIL_FROM || "fundandtrace@gmail.com", to, subject, html, text });
+    logger.info(okMsg);
   } catch (err) {
-    logger.error({ err }, "Declined funding request mail failed");
+    logger.error({ err }, failMsg);
     throw err;
   }
+}
+
+// Funding request declined (to the organiser).
+exports.declinedFundingRequestMailService = async (user, request, reason) => {
+  await send(
+    user.email,
+    "Your funding request needs changes",
+    {
+      preheader: reason ? String(reason).slice(0, 100) : "Your funding request wasn't approved.",
+      heading: "Your funding request wasn't approved",
+      paragraphs: [
+        `Hi ${esc(user.firstName || "there")},`,
+        `Your request for ${money(request?.amount, request?.currency)} wasn't approved this time.`,
+        reason ? `<strong>Reason:</strong> ${escMultiline(reason)}` : "",
+        "You can fix what's needed and send a new request from your dashboard.",
+      ].filter(Boolean),
+      cta: { label: "Open funding requests", href: `${site()}/dashboard/${request?.campaignId}/fundingRequest?tab=requests` },
+    },
+    "Declined funding request mail sent",
+    "Declined funding request mail failed"
+  );
 };
